@@ -34,6 +34,9 @@ Maximum: 3 days
 9. Keep your work visible through Issues and Pull Requests.
 10. Prefer simple solutions over unnecessary complexity.
 
+## ⚠️ Strict Branch Policy (Private Repository Rule):
+Direct pushes to main are strictly forbidden. All code additions, bug fixes, and documentation updates must be submitted via feature branches (feature/branch-name) and merged exclusively through an approved Pull Request with at least 1 approval. Direct commits to main will be tracked in the trial audit.
+
 ## Core Feature
 
 Users should be able to:
