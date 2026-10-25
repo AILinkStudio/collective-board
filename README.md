@@ -443,3 +443,129 @@ The lessons learned will help us shape the Remote Tech Collective's future opera
 ## Our Guiding Principle
 
 **Build something small. Work together. Deliver what we can. Learn from the experience. Improve as a team.**
+
+
+## 16. Local Development Setup
+
+Follow these instructions to set up CollectiveBoard on your computer.
+
+### 16.1 Prerequisites
+
+Install the following tools:
+
+- Git
+- Node.js and npm
+- Python 3.11
+
+PostgreSQL is part of the planned application architecture, but a database connection is not yet required to run the initial backend scaffold. Database setup will be documented when the database implementation is ready.
+
+### 16.2 Get the Project
+
+Clone the repository and enter its root directory:
+
+```bash
+git clone <REPOSITORY_URL>
+cd collective-board
+```
+
+Replace `<REPOSITORY_URL>` with the repository's actual GitHub URL.
+
+### 16.3 Start the Frontend
+
+Open a terminal in the repository root and run:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+On Windows PowerShell, if the execution policy prevents `npm` from running, use `npm.cmd` instead:
+
+```powershell
+npm.cmd install
+npm.cmd run dev
+```
+
+Vite will display the local development URL in the terminal, usually:
+
+`http://localhost:5173`
+
+Open that address in your browser.
+
+To create a production build, run:
+
+```bash
+npm run build
+```
+
+On Windows PowerShell, use `npm.cmd run build` if necessary.
+
+### 16.4 Start the Backend
+
+Open a separate terminal in the repository root.
+
+#### Windows PowerShell
+
+Create a virtual environment and install the dependencies:
+
+```powershell
+cd backend
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+If your installed Python version is listed as `3.11-32`, use this command to create the environment instead:
+
+```powershell
+py -3.11-32 -m venv .venv
+```
+
+Start the development server:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload --port 8000
+```
+
+#### macOS and Linux
+
+```bash
+cd backend
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --reload --port 8000
+```
+
+The backend should be available at:
+
+- API root: `http://127.0.0.1:8000/`
+- Health check: `http://127.0.0.1:8000/health`
+- Interactive API documentation: `http://127.0.0.1:8000/docs`
+
+Keep the backend terminal open while using the server. Press `Ctrl+C` to stop it.
+
+### 16.5 Environment Configuration
+
+The repository contains example environment files:
+
+- `frontend/.env.example` — contains the frontend API base URL.
+- `backend/.env.example` — documents the planned PostgreSQL connection URL.
+
+These examples contain placeholders or local development values, not production credentials.
+
+Real `.env` files must not be committed to Git. The root `.gitignore` is configured to exclude environment files while allowing `.env.example` files to be committed.
+
+The initial scaffold does not yet require a working PostgreSQL connection. Database configuration will become necessary when database integration is implemented.
+
+### 16.6 Development Notes
+
+- Run the frontend and backend in separate terminals.
+- Install dependencies separately for each part of the project.
+- Do not commit `node_modules`, `dist`, `.venv`, or real environment files.
+- Make changes on an appropriate feature branch rather than pushing directly to `main`.
+- Submit a Pull Request for review before merging.
+- Check GitHub Issues for assigned tasks, acceptance criteria, and dependencies.
+
+The full task-management workflow will become available as the remaining frontend, backend, integration, and testing Issues are implemented and merged.
+
