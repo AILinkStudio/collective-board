@@ -6,52 +6,69 @@
 
 The application will allow users to create tasks, assign them to team members, update their status, and track progress through a simple task board.
 
-**Trial duration:** Maximum 3 days  
-**Team size:** 5 members  
-**Project stage:** Trial / prototype
+| Project Detail | Description |
+|---|---|
+| Project name | CollectiveBoard |
+| Organization | Remote Tech Collective |
+| Project stage | Trial / prototype |
+| Team size | 5 members |
+| Trial duration | Maximum 3 days |
+| Development approach | Collaborative, remote, and project-based |
 
-This is a small, time-limited project. Our objective is to build a working application while testing how effectively we can collaborate as a remote team.
+The purpose is to build a working application while testing how effectively we collaborate as a remote team.
 
 ## 2. Why Are We Building This?
 
 The Remote Tech Collective aims to bring independent technology professionals together to deliver client projects and develop our own digital products.
 
-Before taking on actual client work or committing to larger internal products, we need to understand how we work together in practice.
+Before taking on actual client work or committing to larger internal products, we need practical experience working together.
 
-This trial will help us experience and evaluate:
+This trial will help us evaluate:
 
 - How we divide responsibilities and coordinate dependent tasks.
 - How we communicate questions, blockers, and progress.
 - How we use Git and GitHub for collaborative development.
-- How we review each other's work and handle feedback.
-- How we troubleshoot integration problems.
-- How reliably we deliver what we commit to.
-- How we can improve our workflow as a team.
+- How we review each other's work and respond to feedback.
+- How we troubleshoot technical and integration problems.
+- How reliably we deliver the work we commit to.
+- How we can improve our working process as a team.
 
-The goal is not to prove that we are perfect developers. The goal is to learn, collaborate, and deliver something useful together.
+The goal is not to prove that we are perfect developers. It is to learn, collaborate, and deliver something useful together.
 
 ## 3. What Are We Building?
 
-We are building a simple task board with four status columns:
+We are building a simple task-management application organized around a board with four status columns:
 
-- **Todo** — Work that has not started.
-- **In Progress** — Work currently being done.
-- **In Review** — Work awaiting review or verification.
-- **Done** — Completed work.
+- **Todo:** Work that has not started.
+- **In Progress:** Work currently being done.
+- **In Review:** Work awaiting review or verification.
+- **Done:** Completed work.
 
-Each task will contain a title, an optional description, an assignee, a status, and relevant timestamps.
+Each task will contain the following information:
 
-### Core Features
+- `id`: Unique task identifier.
+- `title`: Task title; required.
+- `description`: Optional description.
+- `assignee`: Team member responsible for the task.
+- `status`: Current task status.
+- `created_at`: Task creation timestamp.
+- `updated_at`: Timestamp of the most recent update.
 
-**A. View tasks**
+The application will use a predefined list of team members. User registration and authentication are outside the scope of this trial.
+
+### 3.1 Core Features
+
+#### A. View Tasks
 
 Users can view existing tasks organized by their current status.
 
-**B. Create tasks**
+#### B. Create Tasks
 
-Users can create a task by providing a title, an optional description, an assignee, and a status. The title is required.
+Users can create tasks by providing a title, an optional description, an assignee, and a status.
 
-**C. Assign tasks**
+The title is required and must not be blank.
+
+#### C. Assign Tasks
 
 Users can assign tasks to one of the five trial team members:
 
@@ -61,144 +78,367 @@ Users can assign tasks to one of the five trial team members:
 - Faid
 - Pratik
 
-**D. Update tasks**
+#### D. Update Tasks
 
-Users can change a task's status and assignee and edit its description.
+Users can edit task descriptions and change their assignee or status.
 
-**E. Delete tasks**
+A simple form or dropdown-based interaction is sufficient. Drag-and-drop functionality is not required.
 
-Users can remove a task.
+#### E. Delete Tasks
 
-**F. Persist task data**
+Users can remove a task when necessary.
 
-Task data should remain available after the application is refreshed, rather than existing only temporarily in the browser.
+#### F. Persist Task Data
+
+Tasks must be stored in the database so that their information remains available after refreshing the application.
+
+The frontend must not rely solely on temporary browser state for persistence.
 
 ## 4. Expected User Workflow
 
-The core workflow should be straightforward:
+The basic user workflow is:
 
 1. Open the application.
-2. View the existing tasks.
+2. View existing tasks on the board.
 3. Create a new task.
-4. Assign it to a team member.
-5. Update the task as work progresses.
-6. Move it through the status columns.
-7. Refresh the application and verify that the data remains available.
+4. Assign the task to a team member.
+5. Change the task's status as work progresses.
+6. Edit task information when necessary.
+7. Refresh the application and verify that task data remains available.
 8. Delete a task when required.
 
-We should prioritize a working end-to-end workflow over visual polish or unnecessary features.
+The priority is a working end-to-end workflow rather than extensive visual polish or additional features.
 
-## 5. What Is Outside the Scope?
+## 5. Project Scope and Limitations
 
-To keep the project achievable within three days, we will not intentionally build:
+The three-day limit requires us to keep the application small and manageable.
+
+### Included in the MVP
+
+- Task creation.
+- Task listing and status-based organization.
+- Task assignment to predefined team members.
+- Task editing and status updates.
+- Task deletion.
+- Database persistence.
+- Basic input validation.
+- Basic error handling.
+- Testing of core user workflows.
+- Deployment to a public URL, if achievable within the trial.
+
+### Outside the Scope
+
+We will not intentionally implement:
 
 - User registration or authentication.
 - Payments or subscriptions.
 - Real-time collaborative editing.
 - Chat or notification systems.
 - AI features.
-- A mobile application.
+- A separate mobile application.
 - Complex permissions or administration.
-- Elaborate animations or advanced UI features.
+- Drag-and-drop task management.
+- Elaborate animations or unnecessary UI features.
+- Complex infrastructure or microservices.
 
-Any additional feature should be discussed by the team and accepted only if it does not threaten the core deliverables.
+Additional features must be discussed and approved by the team. They should not delay the core functionality.
 
-## 6. Technology Stack and Architecture
+## 6. Agreed Technology Stack
 
-**Status: To be decided collectively before implementation.**
+The following is our selected technology stack for the trial.
 
-The team will agree on:
+| Component | Technology | Purpose |
+|---|---|---|
+| Frontend framework | React | Build the task board and user interface |
+| Frontend tooling | Vite | Development server and production build |
+| Frontend language | TypeScript | Define data types and catch type-related mistakes |
+| Styling | Tailwind CSS | Style the user interface |
+| Backend | Python + FastAPI | Implement the REST API |
+| Database | PostgreSQL | Persist application data |
+| Database integration | SQLModel | Define models and interact with the database |
+| Version control | Git | Track changes and collaborate on code |
+| Repository and project management | GitHub | Manage code, Issues, Pull Requests, and project progress |
+| Frontend hosting | Vercel | Host the frontend application |
+| Backend hosting | Render | Run the FastAPI backend |
+| Database hosting | Neon | Provide managed PostgreSQL hosting |
 
-- Frontend framework and technologies.
-- Backend framework and API structure.
-- Database and data-access approach.
-- Overall project structure.
-- Hosting and deployment approach.
+The implementation should remain straightforward. We should avoid introducing additional frameworks, libraries, services, or infrastructure unless there is a clear need.
 
-The stack should be practical for a three-day trial, familiar enough for the team to work efficiently, and simple enough to avoid unnecessary setup.
+Hosting configuration may be adjusted if a practical deployment issue arises, provided the team agrees and the required functionality remains achievable.
 
-Once the decisions are finalized, we will update this section of the README.
+## 7. Application Architecture
 
-## 7. Expected Technical Components
+CollectiveBoard will use a separate frontend and backend connected through a REST API.
 
-The application is expected to contain the following logical components:
+```text
+┌─────────────────────────────┐
+│        React + Vite         │
+│      TypeScript + Tailwind  │
+│                             │
+│  Task Board and Task Forms  │
+└──────────────┬──────────────┘
+               │
+               │ HTTP / JSON
+               ▼
+┌─────────────────────────────┐
+│       Python + FastAPI      │
+│                             │
+│  Validation and Task CRUD   │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│      PostgreSQL + SQLModel  │
+│                             │
+│       Persistent Data       │
+└─────────────────────────────┘
+```
 
-**Frontend:** Displays the task board, task cards, and task creation/editing interface.
+### 7.1 Frontend
 
-**Backend:** Handles task creation, retrieval, updates, deletion, and basic validation.
+The frontend is responsible for:
 
-**Database:** Stores task information so that changes persist.
+- Displaying the task board and its four status columns.
+- Rendering task cards.
+- Providing task creation and editing forms.
+- Allowing users to change assignments and statuses.
+- Sending API requests to the backend.
+- Displaying basic loading states and error messages.
 
-**API:** Connects the frontend to the backend using the agreed request and response formats.
+### 7.2 Backend
 
-**Deployment:** Makes the working application accessible through a public URL, provided the chosen architecture and hosting setup support this within the trial.
+The backend is responsible for:
 
-The exact implementation and folder structure will depend on our agreed technology stack.
+- Handling task creation, retrieval, updates, and deletion.
+- Validating incoming request data.
+- Applying the agreed task model and status values.
+- Interacting with PostgreSQL through SQLModel.
+- Returning consistent JSON responses and appropriate HTTP status codes.
 
-## 8. How We Will Collaborate
+### 7.3 Database
 
-GitHub will be our central place for managing project work.
+The database will store the task records and their relevant fields.
 
-We will follow this workflow:
+Database credentials must be stored in environment variables and must never be committed to the repository.
 
-1. Review the assigned GitHub Issue and its acceptance criteria.
-2. Clarify requirements and dependencies before implementation.
-3. Create a separate branch for the assigned work.
-4. Make changes and commit them with meaningful messages.
-5. Open a Pull Request when the work is ready for review.
-6. Obtain at least one review before merging, following our agreed workflow.
-7. Address requested changes and merge the completed work.
-8. Update the relevant Issue and Project Board.
+### 7.4 Deployment
 
-We will use GitHub Issues for task-specific questions and progress, Pull Requests for code reviews, and Discussions for broader project conversations and decisions.
+The intended deployment arrangement is:
 
-WhatsApp may be used for convenient team coordination, but important technical decisions must be recorded in GitHub so everyone can find them later.
+- Frontend on Vercel.
+- FastAPI backend on Render.
+- PostgreSQL database on Neon.
 
-## 9. Initial Work Allocation
+The deployed frontend must communicate with the deployed backend, and the backend must connect to the cloud database.
 
-The initial assignments are tracked in the repository's GitHub Issues:
+The application should use configuration and environment variables rather than hardcoded production URLs or credentials.
 
-- **Usman:** Project setup, deployment, and final documentation/demo.
-- **Minh:** Database schema and backend API.
-- **Bangkit:** Task board interface and task creation/editing interface.
-- **Pratik:** Frontend/backend integration.
-- **Faid:** Integration testing and quality assurance.
+## 8. Initial API Expectations
 
-These allocations are specific to this trial and may be adjusted by agreement if needed.
+The frontend and backend must agree on the API contract before implementation diverges.
 
-Although each Issue has a primary owner, the project is a shared responsibility. Members should communicate dependencies, review one another's work, and help resolve blockers.
+The planned endpoints are:
 
-## 10. Definition of Success
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/tasks` | Retrieve all tasks |
+| `POST` | `/api/tasks` | Create a task |
+| `PATCH` | `/api/tasks/{id}` | Update an existing task |
+| `DELETE` | `/api/tasks/{id}` | Delete a task |
 
-At the end of the trial, we aim to have:
+### Basic API Requirements
+
+- Task titles must not be blank.
+- Task status values must follow the agreed status options.
+- Required fields must be validated.
+- Missing tasks should produce an appropriate not-found response.
+- Invalid requests should return clear error information.
+- Successful creation and updates must be reflected on the board.
+- Changes must persist in the database.
+
+The exact request and response formats should be confirmed by Minh, Bangkit, and Pratik and documented in the repository before integration gets too far.
+
+## 9. Development and Collaboration Workflow
+
+GitHub is our central place for managing project work and documenting technical decisions.
+
+### 9.1 Issue-Based Work
+
+Each member should:
+
+1. Read the assigned GitHub Issue and acceptance criteria.
+2. Clarify requirements and dependencies.
+3. Move the Issue to **In Progress** when work begins.
+4. Create an appropriate feature branch.
+5. Implement and test the changes.
+6. Commit changes with meaningful commit messages.
+7. Open a Pull Request when the work is ready for review.
+8. Address review comments and make necessary changes.
+9. Merge the approved changes into `main`.
+10. Update and close the Issue when the work is complete.
+
+### 9.2 Branch and Pull Request Rules
+
+- Do not push directly to `main`.
+- Use separate branches for individual tasks or changes.
+- Open a Pull Request for code intended to enter `main`.
+- Obtain at least one review before merging, following the agreed workflow.
+- Resolve relevant review discussions before merging.
+- Keep changes focused and avoid unrelated modifications in the same Pull Request.
+
+### 9.3 Communication
+
+We will use:
+
+- **GitHub Issues:** Task-specific questions, progress, and blockers.
+- **Pull Requests:** Code review, implementation discussion, and change requests.
+- **GitHub Discussions:** Broader technical discussions and team decisions.
+- **WhatsApp:** Convenient day-to-day team coordination.
+
+Important technical decisions must be recorded in GitHub so everyone can find them later.
+
+### 9.4 Handling Blockers
+
+If a member becomes blocked, they should communicate the problem as early as possible, explain what they tried, and identify the help they need.
+
+Members should also communicate promptly if a task is likely to be delayed.
+
+The objective is to resolve blockers collaboratively rather than allow work to stall silently.
+
+## 10. Initial Work Allocation
+
+The following responsibilities apply to this trial. They may be adjusted by agreement if a practical need arises.
+
+| Member | GitHub Issues | Primary Responsibility |
+|---|---|---|
+| Usman | #1, #8, #9 | Project setup, deployment, final documentation, and demo |
+| Minh | #2, #3 | Database schema, task model, and backend REST API |
+| Bangkit | #4, #5 | Task board UI and task creation/editing interface |
+| Pratik | #6 | Frontend/backend integration |
+| Faid | #7 | Integration testing and quality assurance |
+
+Each Issue has a primary owner, but the project remains a shared responsibility.
+
+Members should coordinate when their tasks depend on each other, review one another's work, and help resolve technical problems when appropriate.
+
+### Important Dependencies
+
+- The frontend and backend must follow the same task model and API contract.
+- Bangkit may use temporary mock data while the backend is being developed.
+- Pratik should coordinate with Minh and Bangkit before and during integration.
+- Faid should begin preparing tests early and test available functionality throughout development.
+- Usman should coordinate the repository setup, deployment preparation, and final integration without becoming the bottleneck for everyone's work.
+
+## 11. Testing and Quality Assurance
+
+Testing should focus first on the core workflows.
+
+### Essential Manual Tests
+
+- View the task board.
+- Create a task with valid information.
+- Reject a task with a blank title.
+- Assign a task to a team member.
+- Update its description and status.
+- Verify that it appears in the correct status column.
+- Refresh the application and verify persistence.
+- Delete a task.
+- Confirm that basic errors are handled clearly.
+
+### Automated Testing
+
+We will add a small number of automated tests where practical within the three-day limit.
+
+Automated testing is a learning opportunity during this trial, but it should not prevent the team from delivering the core application.
+
+Faid will lead the testing effort and record discovered bugs as GitHub Issues with clear reproduction steps.
+
+## 12. Definition of Done
+
+A feature or task is considered complete when:
+
+- Its agreed functionality has been implemented.
+- Its acceptance criteria have been checked.
+- Relevant basic tests have passed.
+- Changes have been committed to the appropriate branch.
+- A Pull Request has been reviewed and merged.
+- Relevant documentation has been updated.
+- The associated GitHub Issue and Project Board reflect the actual status.
+
+For the complete application, our primary objective is a working end-to-end task-management workflow.
+
+## 13. Definition of Success
+
+By the end of the trial, we aim to have:
 
 - A working task-management application.
 - The ability to create, view, assign, update, and delete tasks.
-- Status changes that are reflected correctly.
-- Task data that persists after refreshing the application.
+- Correct task status handling.
+- Persistent task data.
 - Basic validation and error handling.
-- Completed and reviewed work integrated into the main branch.
-- Clear instructions for running the project locally.
-- A deployed application with a public URL, if achievable within the agreed setup.
+- Reviewed contributions integrated into `main`.
+- Clear local setup instructions.
+- A public deployment, if achievable within the agreed setup.
 - A short team demonstration.
 - A retrospective identifying what worked, what did not, and what we should improve.
 
-We will prioritize the core functionality if time becomes limited. We should not compromise the trial's purpose merely to claim that every optional detail has been implemented.
+If time becomes limited, we will prioritize core functionality and reliable integration over optional features and visual polish.
 
-## 11. Final Review and Learning
+We will not compromise the purpose of the trial merely to claim that every optional detail has been implemented.
 
-After the three-day trial, the team will review both the application and the collaboration process.
+## 14. Three-Day Trial Plan
+
+### Day 1 — Plan and Build
+
+- Confirm the stack and API contract.
+- Establish the project structure and local development setup.
+- Begin implementation of assigned Issues.
+- Establish the Git and Pull Request workflow.
+- Identify dependencies and blockers.
+- Conduct an end-of-day progress check.
+
+**Day 1 objective:** The foundation is ready, the team has started development, and work is visible in GitHub.
+
+### Day 2 — Integrate and Test
+
+- Review and merge working contributions.
+- Connect the frontend to the backend API.
+- Test the core user workflows.
+- Fix integration problems.
+- Prepare the database and hosting configuration.
+- Identify the remaining work for final delivery.
+
+**Day 2 objective:** The main application components work together, and remaining blockers are understood.
+
+### Day 3 — Deliver and Review
+
+- Finish the essential functionality.
+- Fix remaining core bugs.
+- Integrate the stable version into `main`.
+- Deploy and test the application.
+- Finish documentation.
+- Conduct the final demonstration.
+- Hold a team retrospective.
+
+**Day 3 objective:** Deliver the best working version possible and learn from the experience.
+
+## 15. Final Review and Learning
+
+After the trial, the team will review both the application and the collaboration process.
 
 We will discuss:
 
 - What went well.
 - What caused delays or confusion.
-- Whether task ownership and communication were effective.
-- How well our technologies and workflow suited the project.
+- Whether task ownership was appropriate.
+- Whether communication and reviews were effective.
+- How well the technology stack suited the project.
 - What each member learned.
-- What we should change before taking on a real client project or developing our own product.
+- What we should improve before starting a client project or developing our own product.
 
-The experience will inform the next steps in forming the Remote Tech Collective, including our working rules, decision-making process, and team constitution.
+The objective is to understand our collective capabilities and identify practical improvements to our workflow.
+
+The lessons learned will help us shape the Remote Tech Collective's future operating rules, decision-making process, and team constitution.
 
 ## Our Guiding Principle
 
