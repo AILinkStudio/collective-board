@@ -46,6 +46,7 @@ function getDefaultValues(): TaskFormValues {
 
 export function useTaskForm(options: CreateTaskFormOptions): TaskFormResult
 export function useTaskForm(options: EditTaskFormOptions): TaskFormResult
+export function useTaskForm(options: TaskFormOptions): TaskFormResult
 export function useTaskForm(options: TaskFormOptions): TaskFormResult {
   const [initialValues] = useState(
     () => options.initialValues ?? getDefaultValues(),

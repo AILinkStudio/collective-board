@@ -25,16 +25,34 @@ const FOCUSABLE_SELECTOR = [
 
 export function Modal({ open, title, onClose, children }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
+  const lastFocusedOutsideRef = useRef<HTMLElement | null>(null)
   const titleId = useId()
+
+  useEffect(() => {
+    function rememberFocus(event: FocusEvent) {
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        !dialogRef.current?.contains(target)
+      ) {
+        lastFocusedOutsideRef.current = target
+      }
+    }
+
+    document.addEventListener('focusin', rememberFocus)
+    return () => document.removeEventListener('focusin', rememberFocus)
+  }, [])
 
   useEffect(() => {
     if (!open) {
       return
     }
 
-    const trigger = document.activeElement
+    const trigger = lastFocusedOutsideRef.current ?? document.activeElement
     const dialog = dialogRef.current
-    const firstFocusable = dialog?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)
+    const firstFocusable =
+      dialog?.querySelector<HTMLElement>('[autofocus]') ??
+      dialog?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)
     ;(firstFocusable ?? dialog)?.focus()
 
     return () => {
