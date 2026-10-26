@@ -505,43 +505,59 @@ On Windows PowerShell, use `npm.cmd run build` if necessary.
 
 Open a separate terminal in the repository root.
 
-#### Windows PowerShell
+#### 1. Start PostgreSQL (Docker)
 
-Create a virtual environment and install the dependencies:
+```bash
+cd backend
+docker compose up -d db
+```
+
+#### 2. Setup Environment, Migrations & Start Server
+
+##### Windows PowerShell
 
 ```powershell
 cd backend
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+copy .env.example .env
+
+# Run database migrations
+alembic upgrade head
+
+# (Optional) Seed sample tasks
+python -m app.seed
+
+# Start the development server
+uvicorn app.main:app --reload --port 8000
 ```
 
-If your installed Python version is listed as `3.11-32`, use this command to create the environment instead:
-
-```powershell
-py -3.11-32 -m venv .venv
-```
-
-Start the development server:
-
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload --port 8000
-```
-
-#### macOS and Linux
+##### macOS and Linux
 
 ```bash
 cd backend
-python3.11 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m uvicorn main:app --reload --port 8000
+pip install -r requirements-dev.txt
+cp .env.example .env
+
+# Run database migrations
+alembic upgrade head
+
+# (Optional) Seed sample tasks
+python -m app.seed
+
+# Start the development server
+uvicorn app.main:app --reload --port 8000
 ```
 
 The backend should be available at:
 
 - API root: `http://127.0.0.1:8000/`
-- Health check: `http://127.0.0.1:8000/health`
+- Health check: `http://127.0.0.1:8000/api/health`
 - Interactive API documentation: `http://127.0.0.1:8000/docs`
+- Backend documentation & DB schema: see [backend/README.md](backend/README.md) and [backend/schema.sql](backend/schema.sql)
 
 Keep the backend terminal open while using the server. Press `Ctrl+C` to stop it.
 
@@ -549,14 +565,11 @@ Keep the backend terminal open while using the server. Press `Ctrl+C` to stop it
 
 The repository contains example environment files:
 
-- `frontend/.env.example` — contains the frontend API base URL.
-- `backend/.env.example` — documents the planned PostgreSQL connection URL.
-
-These examples contain placeholders or local development values, not production credentials.
+- `frontend/.env.example` — contains the frontend API base URL (`VITE_API_BASE_URL=http://localhost:8000`).
+- `backend/.env.example` — contains the default local PostgreSQL connection URL matching `docker-compose.yml`.
 
 Real `.env` files must not be committed to Git. The root `.gitignore` is configured to exclude environment files while allowing `.env.example` files to be committed.
 
-The initial scaffold does not yet require a working PostgreSQL connection. Database configuration will become necessary when database integration is implemented.
 
 ### 16.6 Development Notes
 
