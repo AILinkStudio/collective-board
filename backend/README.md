@@ -18,10 +18,13 @@ pip install -r requirements-dev.txt
 # 3. Config (defaults already match docker-compose)
 cp .env.example .env               # Windows: copy .env.example .env
 
-# 4. Create tables
+# 4. Create tables (Alembic migration)
 alembic upgrade head
 
-# 5. Run the API
+# 5. (Optional) Seed sample data
+python -m app.seed                 # use --reset to clear and re-seed
+
+# 6. Run the API
 uvicorn app.main:app --reload
 ```
 
@@ -36,13 +39,29 @@ pytest -q                                   # in-memory SQLite, no DB needed
 TEST_DATABASE_URL=postgresql+psycopg://collective:collective@localhost:5432/collectiveboard_test pytest -q
 ```
 
-## Database migrations (Alembic)
+## Database migrations & Schema
+
+The database uses **Alembic** to manage schema migrations.
 
 ```bash
-alembic revision --autogenerate -m "describe change"   # after editing app/models.py
-alembic upgrade head                                    # apply
-alembic downgrade -1                                    # roll back one step
+# Apply migrations to latest schema
+alembic upgrade head
+
+# Roll back one migration step
+alembic downgrade -1
+
+# Generate new migration after editing app/models.py
+alembic revision --autogenerate -m "describe change"
+
+# Check migration status vs models
+alembic check
+
+# Seed sample data for testing
+python -m app.seed
 ```
+
+> A raw SQL schema reference is also available at [`schema.sql`](file:///Users/minhchau/Documents/collective%20remote%20tech/collective-board/backend/schema.sql).
+
 
 ## API contract
 
