@@ -1,9 +1,17 @@
+import { useState } from 'react'
 import { AddTaskButton } from './features/tasks/AddTaskButton'
+import { TaskFormModal } from './features/tasks/TaskFormModal'
 import { TaskList } from './features/tasks/TaskList'
 import { useTasks } from './features/tasks/useTasks'
+import type { Task } from './features/tasks/types'
 
 function App() {
-  const { tasks, isLoading, loadError, addTask } = useTasks()
+  const { tasks, isLoading, loadError, addTask, editTask } = useTasks()
+  const [editingTask, setEditingTask] = useState<Task | null>(null)
+
+  function closeEditModal() {
+    setEditingTask(null)
+  }
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 lg:px-8">
@@ -28,7 +36,21 @@ function App() {
             {loadError}
           </p>
         )}
-        <TaskList tasks={tasks} />
+        <TaskList tasks={tasks} onEdit={setEditingTask} />
+        {editingTask && (
+          <TaskFormModal
+            mode="edit"
+            isOpen
+            initialValues={{
+              title: editingTask.title,
+              description: editingTask.description ?? '',
+              assignee: editingTask.assignee,
+              status: editingTask.status,
+            }}
+            onSubmit={(payload) => editTask(editingTask.id, payload)}
+            onClose={closeEditModal}
+          />
+        )}
       </div>
     </main>
   )

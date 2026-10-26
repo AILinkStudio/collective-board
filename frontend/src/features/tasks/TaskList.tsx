@@ -4,9 +4,10 @@ import type { Task } from './types'
 
 interface TaskListProps {
   tasks: Task[]
+  onEdit?: (task: Task) => void
 }
 
-export function TaskList({ tasks }: TaskListProps) {
+export function TaskList({ tasks, onEdit }: TaskListProps) {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
       {TASK_STATUSES.map((status) => {
@@ -31,7 +32,7 @@ export function TaskList({ tasks }: TaskListProps) {
             </div>
             <div className="space-y-3">
               {statusTasks.map((task) => (
-                <TaskCard key={task.id} task={task} />
+                <TaskCard key={task.id} task={task} onEdit={onEdit} />
               ))}
               {statusTasks.length === 0 && (
                 <p className="px-1 py-3 text-sm text-slate-500">
