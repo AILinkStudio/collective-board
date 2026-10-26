@@ -5,7 +5,7 @@ export const TASK_STATUSES = [
   'Done',
 ] as const
 
-export const TASK_ASSIGNEES = [
+export const TEAM_MEMBERS = [
   'Usman',
   'Minh',
   'Bangkit',
@@ -13,5 +13,7 @@ export const TASK_ASSIGNEES = [
   'Pratik',
 ] as const
 
+export const TASK_ASSIGNEES = TEAM_MEMBERS
+
 export type TaskStatus = (typeof TASK_STATUSES)[number]
-export type TeamMember = (typeof TASK_ASSIGNEES)[number]
+export type TeamMember = (typeof TEAM_MEMBERS)[number]

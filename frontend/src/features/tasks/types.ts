@@ -20,3 +20,12 @@ export type CreateTaskPayload = Pick<
 export type UpdateTaskPayload = Partial<
   Pick<Task, 'description' | 'assignee' | 'status'>
 >
+
+export interface TaskFormValues {
+  title: string
+  description: string
+  assignee: TeamMember
+  status: TaskStatus
+}
+
+export type TaskFormErrors = Partial<Record<'title', string>>
