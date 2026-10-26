@@ -60,7 +60,7 @@ alembic check
 python -m app.seed
 ```
 
-> A raw SQL schema reference is also available at [`schema.sql`](file:///Users/minhchau/Documents/collective%20remote%20tech/collective-board/backend/schema.sql).
+> A raw SQL schema reference is also available at [`schema.sql`](schema.sql).
 
 
 ## API contract
