@@ -14,7 +14,7 @@ export type CreateTaskPayload = Pick<
   Task,
   'title' | 'assignee' | 'status'
 > & {
-  description?: string
+  description: string | null
 }
 
 export type UpdateTaskPayload = Partial<
