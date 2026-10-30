@@ -35,6 +35,12 @@ interface EditTaskFormOptions {
 
 type TaskFormOptions = CreateTaskFormOptions | EditTaskFormOptions
 
+function isTextField(
+  field: keyof TaskFormValues,
+): field is 'title' | 'description' {
+  return field === 'title' || field === 'description'
+}
+
 function getDefaultValues(): TaskFormValues {
   return {
     title: '',
@@ -70,14 +76,14 @@ export function useTaskForm(options: TaskFormOptions): TaskFormResult {
         [field]: value,
       }))
 
-      if (field === 'title') {
+      if (isTextField(field)) {
         setErrors((currentErrors) => {
-          if (!currentErrors.title) {
+          if (!currentErrors[field]) {
             return currentErrors
           }
 
           const nextErrors = { ...currentErrors }
-          delete nextErrors.title
+          delete nextErrors[field]
           return nextErrors
         })
       }

@@ -4,13 +4,27 @@ import type {
   TaskFormValues,
   UpdateTaskPayload,
 } from './types'
+import {
+  TASK_DESCRIPTION_MAX_LENGTH,
+  TASK_TITLE_MAX_LENGTH,
+} from './constants'
 
 export function validateTaskForm(values: TaskFormValues): TaskFormErrors {
-  if (!values.title.trim()) {
-    return { title: 'Title is required' }
+  const errors: TaskFormErrors = {}
+  const title = values.title.trim()
+  const description = values.description.trim()
+
+  if (!title) {
+    errors.title = 'Title is required'
+  } else if (title.length > TASK_TITLE_MAX_LENGTH) {
+    errors.title = `Title must be ${TASK_TITLE_MAX_LENGTH} characters or fewer`
   }
 
-  return {}
+  if (description.length > TASK_DESCRIPTION_MAX_LENGTH) {
+    errors.description = `Description must be ${TASK_DESCRIPTION_MAX_LENGTH} characters or fewer`
+  }
+
+  return errors
 }
 
 export function toCreatePayload(values: TaskFormValues): CreateTaskPayload {

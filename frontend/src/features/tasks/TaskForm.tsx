@@ -2,7 +2,12 @@ import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import { Select } from '../../components/ui/Select'
 import { Textarea } from '../../components/ui/Textarea'
-import { TEAM_MEMBERS, TASK_STATUSES } from './constants'
+import {
+  TEAM_MEMBERS,
+  TASK_DESCRIPTION_MAX_LENGTH,
+  TASK_STATUSES,
+  TASK_TITLE_MAX_LENGTH,
+} from './constants'
 import { useTaskForm } from './useTaskForm'
 import type {
   CreateTaskPayload,
@@ -66,6 +71,7 @@ export function TaskForm(props: TaskFormProps) {
         label="Description"
         autoFocus={isEdit}
         value={form.values.description}
+        error={form.errors.description}
         onChange={(event) =>
           form.handleChange('description', event.currentTarget.value)
         }

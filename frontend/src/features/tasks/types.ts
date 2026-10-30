@@ -28,4 +28,4 @@ export interface TaskFormValues {
   status: TaskStatus
 }
 
-export type TaskFormErrors = Partial<Record<'title', string>>
+export type TaskFormErrors = Partial<Record<'title' | 'description', string>>

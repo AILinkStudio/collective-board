@@ -23,7 +23,7 @@ export function TaskCard({ task, onEdit }: TaskCardProps) {
           <Button
             type="button"
             variant="secondary"
-            className="h-7 w-7 shrink-0 rounded-full p-0 text-[10px] opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+            className="h-7 w-7 shrink-0 rounded-full p-0 text-[10px] lg:opacity-0 transition-opacity lg:group-hover:opacity-100 focus-visible:opacity-100"
             aria-label={`Edit ${task.title}`}
             onClick={() => onEdit(task)}
           >
