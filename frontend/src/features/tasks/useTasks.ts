@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { createTask, fetchTasks, updateTask } from './api'
+import { createTask, deleteTask, fetchTasks, updateTask } from './api'
 import type {
   CreateTaskPayload,
   Task,
@@ -12,6 +12,7 @@ interface UseTasksResult {
   loadError: string | null
   addTask: (payload: CreateTaskPayload) => Promise<void>
   editTask: (id: string, payload: UpdateTaskPayload) => Promise<void>
+  deleteTask: (id: string) => Promise<void>
 }
 
 function getErrorMessage(error: unknown): string {
@@ -68,5 +69,17 @@ export function useTasks(): UseTasksResult {
     [],
   )
 
-  return { tasks, isLoading, loadError, addTask, editTask }
+  const removeTask = useCallback(async (id: string) => {
+    await deleteTask(id)
+    setTasks((currentTasks) => currentTasks.filter((task) => task.id !== id))
+  }, [])
+
+  return {
+    tasks,
+    isLoading,
+    loadError,
+    addTask,
+    editTask,
+    deleteTask: removeTask,
+  }
 }

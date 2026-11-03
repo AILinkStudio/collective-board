@@ -6,9 +6,10 @@ import type { Task } from './types'
 interface TaskListProps {
   tasks: Task[]
   onEdit?: (task: Task) => void
+  onDelete?: (task: Task) => void
 }
 
-export function TaskList({ tasks, onEdit }: TaskListProps) {
+export function TaskList({ tasks, onEdit, onDelete }: TaskListProps) {
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {TASK_STATUSES.map((status) => {
@@ -39,7 +40,12 @@ export function TaskList({ tasks, onEdit }: TaskListProps) {
             </div>
             <div className="flex min-h-[360px] min-w-0 flex-col gap-2">
               {statusTasks.map((task) => (
-                <TaskCard key={task.id} task={task} onEdit={onEdit} />
+                <TaskCard
+                  key={task.id}
+                  task={task}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                />
               ))}
               {statusTasks.length === 0 && (
                 <p className="flex min-h-[120px] min-w-0 items-center justify-center rounded-xl border border-dashed border-slate-300/80 px-3 py-5 text-center text-sm text-slate-500">

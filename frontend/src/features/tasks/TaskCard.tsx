@@ -7,9 +7,10 @@ import type { Task } from './types'
 interface TaskCardProps {
   task: Task
   onEdit?: (task: Task) => void
+  onDelete?: (task: Task) => void
 }
 
-export function TaskCard({ task, onEdit }: TaskCardProps) {
+export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
   return (
     <article className="group relative flex min-w-0 flex-col gap-3 rounded-xl bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
@@ -19,16 +20,31 @@ export function TaskCard({ task, onEdit }: TaskCardProps) {
         >
           {task.title}
         </h3>
-        {onEdit && (
-          <Button
-            type="button"
-            variant="secondary"
-            className="h-7 w-7 shrink-0 rounded-full p-0 text-[10px] lg:opacity-0 transition-opacity lg:group-hover:opacity-100 focus-visible:opacity-100"
-            aria-label={`Edit ${task.title}`}
-            onClick={() => onEdit(task)}
-          >
-            Edit
-          </Button>
+        {(onEdit || onDelete) && (
+          <div className="flex shrink-0 gap-1">
+            {onEdit && (
+              <Button
+                type="button"
+                variant="secondary"
+                className="h-7 w-7 rounded-full p-0 text-[10px] transition-opacity lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100"
+                aria-label={`Edit ${task.title}`}
+                onClick={() => onEdit(task)}
+              >
+                Edit
+              </Button>
+            )}
+            {onDelete && (
+              <Button
+                type="button"
+                variant="danger"
+                className="h-7 shrink-0 rounded-full px-2 text-[10px] transition-opacity lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100"
+                aria-label={`Delete ${task.title}`}
+                onClick={() => onDelete(task)}
+              >
+                Delete
+              </Button>
+            )}
+          </div>
         )}
       </div>
       {task.description && (
