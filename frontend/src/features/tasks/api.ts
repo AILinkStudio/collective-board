@@ -29,6 +29,7 @@ export async function createTask(payload: CreateTaskPayload): Promise<Task> {
   const now = new Date().toISOString()
   const task: Task = {
     ...payload,
+    description: payload.description ?? undefined,
     id: crypto.randomUUID(),
     created_at: now,
     updated_at: now,
@@ -63,6 +64,18 @@ export async function updateTask(
 
   tasks[taskIndex] = updatedTask
   return { ...updatedTask }
+}
+
+export async function deleteTask(id: string): Promise<void> {
+  await delay()
+  maybeFail()
+
+  const taskIndex = tasks.findIndex((task) => task.id === id)
+  if (taskIndex === -1) {
+    throw new Error('Task not found')
+  }
+
+  tasks.splice(taskIndex, 1)
 }
 
 export async function fetchTasks(): Promise<Task[]> {
