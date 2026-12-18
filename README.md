@@ -580,5 +580,40 @@ Real `.env` files must not be committed to Git. The root `.gitignore` is configu
 - Submit a Pull Request for review before merging.
 - Check GitHub Issues for assigned tasks, acceptance criteria, and dependencies.
 
-The full task-management workflow will become available as the remaining frontend, backend, integration, and testing Issues are implemented and merged.
+The frontend talks to the backend through `frontend/src/features/tasks/api.ts`. Set `VITE_API_BASE_URL` (see `frontend/.env.example`) so the Vite app can reach the FastAPI server. Mock data is no longer used for the live board.
+
+### 16.7 Manual test checklist (core workflows)
+
+Use this checklist against a running backend + frontend (local or deployed):
+
+1. **Load board** — Refresh the app; tasks appear in the correct status columns (or the board is empty if the database has no rows).
+2. **Create task** — Submit a valid title + assignee; the new card appears in the chosen column without a full page reload.
+3. **Reject empty title** — Blank or whitespace-only titles are blocked in the form.
+4. **Edit description / assignee / status** — Changes are reflected in the UI after the request succeeds.
+5. **Persist after refresh** — Create or edit a task, then refresh the browser; the same data is still present (PostgreSQL, not only client state).
+6. **Delete task** — Confirm deletion removes the card after the backend responds successfully.
+7. **API errors** — Stop the backend briefly or point `VITE_API_BASE_URL` at a bad host; the UI shows a clear error instead of failing silently.
+8. **CORS / env** — From the deployed frontend origin, create and list tasks successfully (CORS and env vars configured).
+
+Optional: run backend automated tests with `cd backend && pytest`.
+
+### 16.8 Deployment overview (trial)
+
+Intended simple hosting for the three-day trial:
+
+| Layer | Service |
+| ----- | ------- |
+| Frontend | Vercel (static Vite build) |
+| Backend | Render (FastAPI + uvicorn) |
+| Database | Neon PostgreSQL |
+
+High-level steps:
+
+1. Provision a Neon Postgres database and copy the connection string.
+2. Deploy the backend to Render with `DATABASE_URL`, `CORS_ORIGINS` (include the Vercel origin), and run `alembic upgrade head` on start or via a release command.
+3. Deploy the frontend to Vercel with `VITE_API_BASE_URL` set to the public backend URL.
+4. Confirm `/api/health` on the backend and that create / update / delete work from the public frontend URL.
+5. Document the live URL in this README when available.
+
+Keep secrets out of Git. Prefer the platforms' environment-variable UI over committing `.env` files.
 
