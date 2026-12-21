@@ -1,98 +1,264 @@
-# API Documentation – CollectiveBoard Backend
-> Author: minh code  
-> Last updated: 2026-10-25  
-> Local Base URL: `http://localhost:8000`  
+# API Documentation — CollectiveBoard Backend
+
+> Project: CollectiveBoard
+> Last updated: December 21, 2026
+> Framework: FastAPI
+> API version: 0.1.0
+> Local Base URL: `http://localhost:8000`
 > Swagger UI: `http://localhost:8000/docs`
+> ReDoc: `http://localhost:8000/redoc`
 
 ---
 
-## 1. Overview & Architecture
+## 1. Overview and Architecture
 
-<!-- minh code: Quick architectural rundown so anyone on the team can jump in immediately -->
-- **Framework**: FastAPI (Python 3.11+)
-- **ORM / Schema**: SQLModel + Pydantic v2
-- **Database**: PostgreSQL 16 (via Docker Compose), driver: `psycopg` (v3)
-- **Migrations**: Alembic
-- **Date/Time format**: UTC ISO-8601 (`YYYY-MM-DDTHH:mm:ssZ`)
-- **CORS**: Defaults to local Vite frontend (`http://localhost:5173`, `http://127.0.0.1:5173`). Configurable via `CORS_ORIGINS` environment variable.
+CollectiveBoard provides a REST API for creating, viewing, updating, and deleting tasks on a collaborative Kanban board.
+
+### Technology Stack
+
+| Component | Technology |
+|---|---|
+| Backend framework | FastAPI |
+| Data models and validation | SQLModel and Pydantic v2 |
+| Database | PostgreSQL |
+| Database driver | psycopg v3 |
+| Migrations | Alembic |
+| API documentation | Swagger UI and ReDoc |
+| Date/time handling | Timezone-aware UTC datetimes |
+
+### Application Architecture
+
+The backend follows this request flow:
+
+```text
+Frontend (React + Vite)
+        |
+        | HTTP requests
+        v
+FastAPI Application
+        |
+        +---- Task Router
+        |
+        +---- Request Validation
+        |
+        +---- SQLModel
+        |
+        v
+PostgreSQL Database
+```
+
+### Deployment Architecture
+
+The deployed application uses:
+
+| Component | Hosting |
+|---|---|
+| Frontend | Cloudflare Pages |
+| Backend API | Railway |
+| Database | Neon PostgreSQL |
+
+Public application URLs:
+
+- Frontend: https://collective-board.pages.dev
+- Backend: https://collective-board-production.up.railway.app
+- Health check: https://collective-board-production.up.railway.app/api/health
+- Swagger UI: https://collective-board-production.up.railway.app/docs
 
 ---
 
-## 2. Validation & Business Rules
+## 2. Configuration
 
-<!-- minh code: Pay attention to these validation guards; backend enforces extra="forbid" -->
-1. **Title**:
-   - Required on creation, 1–200 characters.
-   - Whitespace is stripped automatically. All-whitespace inputs fail with `422`.
-2. **Description**:
-   - Optional, max 2000 characters.
-   - Blank strings convert to `null` in DB.
-   - On `PATCH`, sending `"description": null` clears the description.
-3. **Assignee** (Strict Enum - 5 members):
-   - Allowed values: `"Usman"`, `"Minh"`, `"Bangkit"`, `"Faid"`, `"Pratik"`.
-4. **Status** (Strict Enum - 4 states):
-   - Allowed values: `"Todo"`, `"In Progress"`, `"In Review"`, `"Done"`.
-   - Defaults to `"Todo"` on task creation.
-5. **No unknown / injected payload fields**:
-   - Configured with `extra = "forbid"`. Any extra or read-only fields (`id`, `created_at`, `updated_at`, etc.) sent in request body trigger `422 Unprocessable Entity`.
-6. **Required fields cannot be set to null on PATCH**:
-   - Sending `{"title": null}`, `{"assignee": null}`, or `{"status": null}` in a PATCH request will be rejected with `422`.
+### 2.1 Environment Variables
+
+The backend reads configuration from environment variables and an optional `.env` file.
+
+| Variable | Description | Default / Production |
+|---|---|---|
+| `DATABASE_URL` | PostgreSQL connection string | Local PostgreSQL default; Neon connection string in Railway |
+| `CORS_ORIGINS` | Comma-separated permitted frontend origins | Local Vite origins; Cloudflare Pages origin in Railway |
+| `SQL_ECHO` | Enables SQL query logging | `false` |
+
+The default local database URL is:
+
+```text
+postgresql+psycopg://collective:collective@localhost:5432/collectiveboard
+```
+
+Local CORS defaults:
+
+```text
+http://localhost:5173,http://127.0.0.1:5173
+```
+
+Production configuration:
+
+- `DATABASE_URL`: Neon PostgreSQL connection string.
+- `CORS_ORIGINS`: `https://collective-board.pages.dev`
+- `SQL_ECHO`: `false` unless intentionally changed.
+
+**Security:** Never commit real database credentials, passwords, API keys, or production secrets to GitHub.
+
+### 2.2 CORS
+
+CORS origins are configured through `CORS_ORIGINS`.
+
+The application parses the comma-separated value into a list of permitted origins.
+
+The deployed backend must allow the deployed frontend origin:
+
+```text
+https://collective-board.pages.dev
+```
 
 ---
 
-## 3. Endpoints
+## 3. Validation and Business Rules
 
-### 3.1. Health Check
+### 3.1 Task Title
 
-Checks service liveness and verifies PostgreSQL connectivity (`SELECT 1`).
+- Required when creating a task.
+- Minimum length: 1 character.
+- Maximum length: 200 characters.
+- Leading and trailing whitespace is removed.
+- A title containing only whitespace is rejected with HTTP 422.
 
-- **Method**: `GET`
-- **Path**: `/api/health`
-- **Auth**: None
+### 3.2 Description
 
-#### Successful Response (200 OK)
+- Optional.
+- Maximum length: 2,000 characters.
+- Leading and trailing whitespace is removed.
+- An empty or whitespace-only description is converted to `null`.
+- On PATCH, sending `"description": null` clears the description.
+
+### 3.3 Assignee
+
+The API accepts exactly five assignee values:
+
+- `"Usman"`
+- `"Minh"`
+- `"Bangkit"`
+- `"Faid"`
+- `"Pratik"`
+
+### 3.4 Task Status
+
+The API accepts exactly four statuses:
+
+- `"Todo"`
+- `"In Progress"`
+- `"In Review"`
+- `"Done"`
+
+New tasks default to `"Todo"` when no status is provided.
+
+### 3.5 Unknown Fields
+
+Request schemas use `extra = "forbid"`.
+
+Unknown fields and read-only fields such as `id`, `created_at`, and `updated_at` are rejected with HTTP 422 when included in request bodies.
+
+### 3.6 PATCH Null Handling
+
+The following fields cannot explicitly be set to `null`:
+
+- `title`
+- `assignee`
+- `status`
+
+The `description` field accepts `null` to clear its value.
+
+### 3.7 Timestamps
+
+- Timestamps are timezone-aware UTC datetimes.
+- They are returned in ISO 8601 format.
+- On creation, `created_at` and `updated_at` are initialized to the same timestamp.
+- On a successful non-empty PATCH, `updated_at` is refreshed.
+- An empty PATCH does not change `updated_at`.
+
+### 3.8 Database Storage
+
+- Task IDs use UUIDs.
+- Assignee and status values are stored using VARCHAR columns with database constraints rather than native PostgreSQL ENUM types.
+- Task records are persisted in PostgreSQL.
+
+---
+
+## 4. API Endpoints
+
+All task endpoints use the `/api/tasks` prefix.
+
+### 4.1 Health Check
+
+Checks application database connectivity by executing `SELECT 1`.
+
+| Property | Value |
+|---|---|
+| Method | `GET` |
+| Path | `/api/health` |
+| Authentication | None |
+| Success response | HTTP 200 |
+
+Example request:
+
+```bash
+curl -X GET "http://localhost:8000/api/health"
+```
+
+Successful response:
+
 ```json
-// minh code: DB is healthy; drops or connection errors will throw 500
 {
   "status": "ok"
 }
 ```
 
----
+A database connectivity failure prevents the health check from returning its normal successful response.
 
-### 3.2. List Tasks
+### 4.2 List Tasks
 
-Returns all tasks ordered by creation date oldest first (`created_at ASC, id ASC`).
+Returns tasks ordered by creation date, oldest first. Tasks with the same creation timestamp are ordered by ID.
 
-- **Method**: `GET`
-- **Path**: `/api/tasks`
-- **Query Parameters**:
-  - `status` *(string, optional)*: Filter by status (`Todo`, `In Progress`, `In Review`, `Done`).
-  - `assignee` *(string, optional)*: Filter by assignee (`Usman`, `Minh`, `Bangkit`, `Faid`, `Pratik`).
+| Property | Value |
+|---|---|
+| Method | `GET` |
+| Path | `/api/tasks` |
+| Success response | HTTP 200 |
 
-#### Example Request
+Optional query parameters:
+
+| Parameter | Type | Description |
+|---|---|---|
+| `status` | string | Filter by task status |
+| `assignee` | string | Filter by assignee |
+
+Example request:
+
 ```bash
-# minh code: Query all In Progress tasks assigned to Minh
 curl -X GET "http://localhost:8000/api/tasks?status=In%20Progress&assignee=Minh"
 ```
 
-#### Successful Response (200 OK)
+Successful response:
+
 ```json
 [
   {
     "id": "e43b27b3-8b77-49f3-8f08-011270bca574",
-    "title": "Configure Keycloak SSO",
-    "description": "Setup authentication flow with Collective realm",
+    "title": "Configure project environment",
+    "description": "Complete the backend configuration",
     "assignee": "Minh",
     "status": "In Progress",
-    "created_at": "2026-10-25T08:00:00Z",
-    "updated_at": "2026-10-25T08:15:00Z"
+    "created_at": "2026-12-21T08:00:00Z",
+    "updated_at": "2026-12-21T08:15:00Z"
   }
 ]
 ```
 
-#### Error Response (422 Unprocessable Entity)
-When an invalid enum value is passed (e.g. `?status=Blocked`):
+An empty array is returned when no tasks match the filters.
+
+Invalid status or assignee values result in HTTP 422.
+
+Example invalid status response:
+
 ```json
 {
   "detail": [
@@ -106,165 +272,364 @@ When an invalid enum value is passed (e.g. `?status=Blocked`):
 }
 ```
 
----
+### 4.3 Create Task
 
-### 3.3. Create Task
+Creates a new task.
 
-Creates a new task on the board. On creation, `created_at` and `updated_at` are populated with the exact same UTC timestamp.
+| Property | Value |
+|---|---|
+| Method | `POST` |
+| Path | `/api/tasks` |
+| Content-Type | `application/json` |
+| Success response | HTTP 201 |
 
-- **Method**: `POST`
-- **Path**: `/api/tasks`
-- **Headers**: `Content-Type: application/json`
+Request body:
 
-#### Request Body
-| Field | Type | Required | Default | Notes |
-| :--- | :--- | :---: | :---: | :--- |
-| `title` | string | Yes | - | 1–200 characters, non-blank |
-| `description` | string / null | No | `null` | Max 2000 characters |
-| `assignee` | string | Yes | - | Must match one of 5 assignees |
-| `status` | string | No | `"Todo"` | Must match one of 4 statuses |
+| Field | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `title` | string | Yes | — | Task title, 1–200 characters |
+| `description` | string or null | No | `null` | Optional description, maximum 2,000 characters |
+| `assignee` | string | Yes | — | One of the five permitted assignees |
+| `status` | string | No | `"Todo"` | One of the four permitted statuses |
 
-#### Example Request
+Example request:
+
 ```bash
-# minh code: Basic task creation, title and assignee are required
 curl -X POST "http://localhost:8000/api/tasks" \
   -H "Content-Type: application/json" \
   -d '{
-    "title": "Write unit tests for router tasks",
-    "description": "Ensure full coverage for 404 and 422 scenarios",
+    "title": "Write backend tests",
+    "description": "Test the task API endpoints",
     "assignee": "Bangkit",
     "status": "Todo"
   }'
 ```
 
-#### Successful Response (201 Created)
+Successful response (201 Created):
+
 ```json
 {
   "id": "7f8b965e-2b10-4f5c-89a1-638706d860d5",
-  "title": "Write unit tests for router tasks",
-  "description": "Ensure full coverage for 404 and 422 scenarios",
+  "title": "Write backend tests",
+  "description": "Test the task API endpoints",
   "assignee": "Bangkit",
   "status": "Todo",
-  "created_at": "2026-10-25T08:30:00Z",
-  "updated_at": "2026-10-25T08:30:00Z"
+  "created_at": "2026-12-21T08:30:00Z",
+  "updated_at": "2026-12-21T08:30:00Z"
 }
 ```
 
-#### Error Response (422 Unprocessable Entity)
-Missing required fields, blank string title, or disallowed extra attributes:
-```json
-{
-  "detail": [
-    {
-      "type": "missing",
-      "loc": ["body", "title"],
-      "msg": "Field required"
-    }
-  ]
-}
-```
+Possible errors:
 
----
+- **422 Unprocessable Entity:** Missing required fields, invalid enum values, blank title, excessive field length, or unknown request fields.
 
-### 3.4. Update Task (PATCH)
+### 4.4 Update Task (PATCH)
 
-Partially updates an existing task. Only provided fields are updated; omitted fields retain their existing values. `updated_at` is automatically updated to the current UTC timestamp.
+Partially updates an existing task. Only supplied fields are changed.
 
-- **Method**: `PATCH`
-- **Path**: `/api/tasks/{task_id}`
-- **Path Parameters**: `task_id` (Valid UUID string)
-- **Headers**: `Content-Type: application/json`
+| Property | Value |
+|---|---|
+| Method | `PATCH` |
+| Path | `/api/tasks/{task_id}` |
+| Content-Type | `application/json` |
+| Success response | HTTP 200 |
 
-#### Request Body (All fields optional)
-| Field | Type | Notes |
-| :--- | :--- | :--- |
-| `title` | string | 1–200 characters, cannot be `null` |
-| `description` | string / null | Pass `null` to clear the description |
-| `assignee` | string | Allowed enum value, cannot be `null` |
-| `status` | string | Allowed enum value, cannot be `null` |
+Path parameter:
 
-#### Example Request
+| Parameter | Type | Description |
+|---|---|---|
+| `task_id` | UUID | ID of the task to update |
+
+Request body:
+
+| Field | Type | Description |
+|---|---|---|
+| `title` | string | Optional title, 1–200 characters; cannot be null |
+| `description` | string or null | Optional description; null clears it |
+| `assignee` | string | Optional permitted assignee; cannot be null |
+| `status` | string | Optional permitted status; cannot be null |
+
+Example request:
+
 ```bash
-# minh code: Moving a card to Done column
 curl -X PATCH "http://localhost:8000/api/tasks/7f8b965e-2b10-4f5c-89a1-638706d860d5" \
   -H "Content-Type: application/json" \
   -d '{"status": "Done"}'
 ```
 
-#### Successful Response (200 OK)
+Successful response (200 OK):
+
 ```json
 {
   "id": "7f8b965e-2b10-4f5c-89a1-638706d860d5",
-  "title": "Write unit tests for router tasks",
-  "description": "Ensure full coverage for 404 and 422 scenarios",
+  "title": "Write backend tests",
+  "description": "Test the task API endpoints",
   "assignee": "Bangkit",
   "status": "Done",
-  "created_at": "2026-10-25T08:30:00Z",
-  "updated_at": "2026-10-25T08:45:12Z"
+  "created_at": "2026-12-21T08:30:00Z",
+  "updated_at": "2026-12-21T08:45:12Z"
 }
 ```
 
-#### Error Responses
-- **404 Not Found**: Task ID does not exist.
-  ```json
-  {
-    "detail": "Task 7f8b965e-2b10-4f5c-89a1-638706d860d5 not found"
-  }
-  ```
-- **422 Unprocessable Entity**: Invalid UUID format, disallowed extra keys, or attempting to set `title`, `assignee`, or `status` to `null`.
+Possible errors:
 
----
+- **404 Not Found:** The task ID does not exist.
+- **422 Unprocessable Entity:** Invalid UUID, invalid field values, null values for required fields, or unknown fields.
 
-### 3.5. Delete Task
+Example 404 response:
 
-Permanently deletes a task from the database.
+```json
+{
+  "detail": "Task 7f8b965e-2b10-4f5c-89a1-638706d860d5 not found"
+}
+```
 
-- **Method**: `DELETE`
-- **Path**: `/api/tasks/{task_id}`
-- **Path Parameters**: `task_id` (Valid UUID string)
+### 4.5 Delete Task
 
-#### Example Request
+Permanently deletes a task.
+
+| Property | Value |
+|---|---|
+| Method | `DELETE` |
+| Path | `/api/tasks/{task_id}` |
+| Success response | HTTP 204 |
+
+Example request:
+
 ```bash
-# minh code: Remove task by UUID
 curl -X DELETE "http://localhost:8000/api/tasks/7f8b965e-2b10-4f5c-89a1-638706d860d5"
 ```
 
-#### Successful Response (204 No Content)
-- Status: `204`
-- Body: None (empty response)
+Successful response:
 
-#### Error Responses
-- **404 Not Found**: Task was already deleted or never existed.
-  ```json
-  {
-    "detail": "Task 7f8b965e-2b10-4f5c-89a1-638706d860d5 not found"
-  }
-  ```
-- **422 Unprocessable Entity**: Malformed UUID.
+- HTTP status: `204 No Content`
+- Response body: Empty.
+
+Possible errors:
+
+- **404 Not Found:** Task does not exist.
+- **422 Unprocessable Entity:** Malformed UUID.
 
 ---
 
-## 4. Local Setup & Testing
+## 5. Response Data Model
 
-<!-- minh code: Essential commands to start services and run automated tests locally -->
+A successful task response contains:
 
-```bash
+| Field | Type | Description |
+|---|---|---|
+| `id` | UUID string | Unique task identifier |
+| `title` | string | Task title |
+| `description` | string or null | Optional task description |
+| `assignee` | string | Assigned team member |
+| `status` | string | Current task status |
+| `created_at` | datetime | Creation timestamp in UTC |
+| `updated_at` | datetime | Last successful non-empty update timestamp in UTC |
+
+Example:
+
+```json
+{
+  "id": "e43b27b3-8b77-49f3-8f08-011270bca574",
+  "title": "Review API documentation",
+  "description": null,
+  "assignee": "Usman",
+  "status": "In Review",
+  "created_at": "2026-12-21T08:00:00Z",
+  "updated_at": "2026-12-21T09:00:00Z"
+}
+```
+
+---
+
+## 6. HTTP Status Codes
+
+| Status Code | Meaning | Typical Scenario |
+|---|---|---|
+| 200 | OK | Successful GET or PATCH |
+| 201 | Created | Successful task creation |
+| 204 | No Content | Successful task deletion |
+| 404 | Not Found | Requested task does not exist |
+| 422 | Unprocessable Entity | Invalid input or validation failure |
+| 500 | Internal Server Error | Unexpected server-side failure |
+
+---
+
+## 7. Local Development Setup
+
+### 7.1 Prerequisites
+
+- Python 3.11
+- Docker Desktop with Docker Compose
+- Git
+- Backend dependencies installed
+
+### 7.2 Start PostgreSQL
+
+From the repository root:
+
+```powershell
+docker compose up -d db
+```
+
+### 7.3 Set Up the Python Environment
+
+```powershell
 cd backend
 
-# 1. Start postgres container
-docker compose up -d db
+py -3.11 -m venv .venv
 
-# 2. Setup virtual environment & dependencies
-python3 -m venv .venv
-source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1
+
 pip install -r requirements-dev.txt
+```
 
-# 3. Apply alembic migrations
+If PowerShell blocks script activation, use the following alternative:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+You can also run commands through the virtual environment's Python executable without activating it.
+
+### 7.4 Configure Environment Variables
+
+The application uses the default local PostgreSQL URL if no `DATABASE_URL` is supplied.
+
+An optional local `.env` file can contain:
+
+```env
+DATABASE_URL=postgresql+psycopg://collective:collective@localhost:5432/collectiveboard
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+SQL_ECHO=false
+```
+
+Use the actual local database credentials configured by the repository's Docker Compose setup.
+
+### 7.5 Apply Database Migrations
+
+From the `backend` directory:
+
+```powershell
 alembic upgrade head
+```
 
-# 4. Start local development server
-uvicorn app.main:app --reload
+### 7.6 Start the Backend
 
-# 5. Run test suite (executes in-memory SQLite by default)
+```powershell
+uvicorn app.main:app --reload --port 8000
+```
+
+The API will be available at:
+
+- Base URL: http://localhost:8000
+- Health check: http://localhost:8000/api/health
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+### 7.7 Run Automated Tests
+
+From the `backend` directory, with the virtual environment active:
+
+```powershell
 pytest -q
 ```
+
+For test database configuration and manual testing instructions, see the repository's `TESTING.md`.
+
+---
+
+## 8. Production Deployment
+
+CollectiveBoard is deployed using Cloudflare Pages, Railway, and Neon.
+
+### 8.1 Frontend — Cloudflare Pages
+
+- Project: `collective-board`
+- Repository: `AILinkStudio/collective-board`
+- Root directory: `frontend`
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Environment variable:
+
+```text
+VITE_API_BASE_URL=https://collective-board-production.up.railway.app
+```
+
+Public URL:
+
+https://collective-board.pages.dev
+
+### 8.2 Backend — Railway
+
+- Service: `collective-board`
+- Repository: `AILinkStudio/collective-board`
+- Root directory: `/backend`
+
+Start command:
+
+```bash
+alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port $PORT
+```
+
+Required environment variables:
+
+```text
+DATABASE_URL=<Neon PostgreSQL connection string>
+CORS_ORIGINS=https://collective-board.pages.dev
+```
+
+The database URL must remain private and must not be committed to the repository.
+
+Public backend URL:
+
+https://collective-board-production.up.railway.app
+
+### 8.3 Database — Neon
+
+The deployed backend uses a managed PostgreSQL database hosted by Neon.
+
+The connection string is provided to Railway through the `DATABASE_URL` environment variable.
+
+Database migrations are applied during the Railway service startup command.
+
+### 8.4 Verify the Deployment
+
+Open the following health endpoint:
+
+https://collective-board-production.up.railway.app/api/health
+
+Expected response:
+
+```json
+{
+  "status": "ok"
+}
+```
+
+The frontend should also be tested by creating, updating, refreshing, and deleting a temporary task.
+
+---
+
+## 9. API Design Notes and Limitations
+
+- The API currently has no authentication or user registration.
+- There is no role-based authorization.
+- Task listing supports status and assignee filters but does not currently provide pagination.
+- There is no real-time synchronization or notification system.
+- Tasks are permanently deleted through the DELETE endpoint.
+- The API is designed for the initial CollectiveBoard collaborative trial scope.
+
+Future improvements can include authentication, authorization, pagination, audit history, and real-time updates.
+
+---
+
+## 10. Related Documentation
+
+| File | Purpose |
+|---|---|
+| `README.md` | Main project overview, architecture, and deployment |
+| `TESTING.md` | Automated and manual testing instructions |
+| `backend/README.md` | Backend development and setup guide |
+| `backend/API_DOCS.md` | API endpoints, validation, and deployment details |
+| `frontend/README.md` | Frontend development and setup guide |

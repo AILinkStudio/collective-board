@@ -2,9 +2,9 @@
 
 ## 1. Project Overview
 
-**CollectiveBoard** is a small task-management web application being developed by the Remote Tech Collective as its first collaborative trial project.
+**CollectiveBoard** is a small task-management web application developed by the Remote Tech Collective as its first collaborative trial project.
 
-The application will allow users to create tasks, assign them to team members, update their status, and track progress through a simple task board.
+The application allows users to create tasks, assign them to team members, update their status, and track progress through a simple task board.
 
 | Project Detail | Description |
 |---|---|
@@ -44,7 +44,7 @@ We are building a simple task-management application organized around a board wi
 - **In Review:** Work awaiting review or verification.
 - **Done:** Completed work.
 
-Each task will contain the following information:
+Each task contains the following information:
 
 - `id`: Unique task identifier.
 - `title`: Task title; required.
@@ -54,7 +54,7 @@ Each task will contain the following information:
 - `created_at`: Task creation timestamp.
 - `updated_at`: Timestamp of the most recent update.
 
-The application will use a predefined list of team members. User registration and authentication are outside the scope of this trial.
+The application uses a predefined list of team members. User registration and authentication are outside the scope of this trial.
 
 ### 3.1 Core Features
 
@@ -90,9 +90,9 @@ Users can remove a task when necessary.
 
 #### F. Persist Task Data
 
-Tasks must be stored in the database so that their information remains available after refreshing the application.
+Tasks are stored in the database so that their information remains available after refreshing the application.
 
-The frontend must not rely solely on temporary browser state for persistence.
+The frontend does not rely solely on temporary browser state for persistence.
 
 ## 4. Expected User Workflow
 
@@ -124,7 +124,7 @@ The three-day limit requires us to keep the application small and manageable.
 - Basic input validation.
 - Basic error handling.
 - Testing of core user workflows.
-- Deployment to a public URL, if achievable within the trial.
+- Deployment to a public URL.
 
 ### Outside the Scope
 
@@ -158,8 +158,8 @@ The following is our selected technology stack for the trial.
 | Database integration | SQLModel | Define models and interact with the database |
 | Version control | Git | Track changes and collaborate on code |
 | Repository and project management | GitHub | Manage code, Issues, Pull Requests, and project progress |
-| Frontend hosting | Vercel | Host the frontend application |
-| Backend hosting | Render | Run the FastAPI backend |
+| Frontend hosting | Cloudflare Pages | Host the React + Vite frontend |
+| Backend hosting | Railway | Run the FastAPI backend |
 | Database hosting | Neon | Provide managed PostgreSQL hosting |
 
 The implementation should remain straightforward. We should avoid introducing additional frameworks, libraries, services, or infrastructure unless there is a clear need.
@@ -168,7 +168,9 @@ Hosting configuration may be adjusted if a practical deployment issue arises, pr
 
 ## 7. Application Architecture
 
-CollectiveBoard will use a separate frontend and backend connected through a REST API.
+CollectiveBoard uses a separate frontend and backend connected through a REST API.
+
+### 7.1 Application Architecture
 
 ```text
 ┌─────────────────────────────┐
@@ -194,7 +196,7 @@ CollectiveBoard will use a separate frontend and backend connected through a RES
 └─────────────────────────────┘
 ```
 
-### 7.1 Frontend
+### 7.2 Frontend
 
 The frontend is responsible for:
 
@@ -205,7 +207,7 @@ The frontend is responsible for:
 - Sending API requests to the backend.
 - Displaying basic loading states and error messages.
 
-### 7.2 Backend
+### 7.3 Backend
 
 The backend is responsible for:
 
@@ -215,29 +217,47 @@ The backend is responsible for:
 - Interacting with PostgreSQL through SQLModel.
 - Returning consistent JSON responses and appropriate HTTP status codes.
 
-### 7.3 Database
+### 7.4 Database
 
-The database will store the task records and their relevant fields.
+The database stores the task records and their relevant fields.
 
 Database credentials must be stored in environment variables and must never be committed to the repository.
 
-### 7.4 Deployment
+### 7.5 Deployment
 
-The intended deployment arrangement is:
+The deployed application uses the following architecture:
 
-- Frontend on Vercel.
-- FastAPI backend on Render.
-- PostgreSQL database on Neon.
+- **Frontend:** Cloudflare Pages — https://collective-board.pages.dev
+- **Backend:** Railway — https://collective-board-production.up.railway.app
+- **Database:** Neon PostgreSQL.
 
-The deployed frontend must communicate with the deployed backend, and the backend must connect to the cloud database.
+The deployed application follows this request flow:
 
-The application should use configuration and environment variables rather than hardcoded production URLs or credentials.
+```text
+User's Browser
+      │
+      ▼
+Cloudflare Pages
+(React + Vite Frontend)
+      │
+      │ HTTPS / REST API
+      ▼
+Railway
+(FastAPI Backend)
+      │
+      │ Database Connection
+      ▼
+Neon
+(PostgreSQL Database)
+```
+
+The deployed frontend communicates with the deployed backend, and the backend connects to the cloud database.
+
+The application uses environment variables rather than hardcoded production credentials.
 
 ## 8. Initial API Expectations
 
-The frontend and backend must agree on the API contract before implementation diverges.
-
-The planned endpoints are:
+The frontend and backend use the following API contract.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
@@ -256,7 +276,7 @@ The planned endpoints are:
 - Successful creation and updates must be reflected on the board.
 - Changes must persist in the database.
 
-The exact request and response formats should be confirmed by Minh, Bangkit, and Pratik and documented in the repository before integration gets too far.
+The frontend and backend should maintain a consistent task model and API contract.
 
 ## 9. Development and Collaboration Workflow
 
@@ -307,7 +327,7 @@ The objective is to resolve blockers collaboratively rather than allow work to s
 
 ## 10. Initial Work Allocation
 
-The following responsibilities apply to this trial. They may be adjusted by agreement if a practical need arises.
+The following responsibilities applied to this trial. They may be adjusted by agreement if a practical need arises.
 
 | Member | GitHub Issues | Primary Responsibility |
 |---|---|---|
@@ -347,11 +367,13 @@ Testing should focus first on the core workflows.
 
 ### Automated Testing
 
-We will add a small number of automated tests where practical within the three-day limit.
+We added automated backend tests and used manual end-to-end testing to verify the core application workflows.
 
 Automated testing is a learning opportunity during this trial, but it should not prevent the team from delivering the core application.
 
-Faid will lead the testing effort and record discovered bugs as GitHub Issues with clear reproduction steps.
+Faid led the testing effort and recorded discovered bugs as GitHub Issues with clear reproduction steps.
+
+Additional testing notes are available in [TESTING.md](TESTING.md).
 
 ## 12. Definition of Done
 
@@ -369,7 +391,7 @@ For the complete application, our primary objective is a working end-to-end task
 
 ## 13. Definition of Success
 
-By the end of the trial, we aim to have:
+By the end of the trial, we aimed to have:
 
 - A working task-management application.
 - The ability to create, view, assign, update, and delete tasks.
@@ -378,13 +400,13 @@ By the end of the trial, we aim to have:
 - Basic validation and error handling.
 - Reviewed contributions integrated into `main`.
 - Clear local setup instructions.
-- A public deployment, if achievable within the agreed setup.
+- A public deployment.
 - A short team demonstration.
 - A retrospective identifying what worked, what did not, and what we should improve.
 
-If time becomes limited, we will prioritize core functionality and reliable integration over optional features and visual polish.
+The application has been deployed publicly, and its core task operations have been tested against the live backend and database.
 
-We will not compromise the purpose of the trial merely to claim that every optional detail has been implemented.
+The purpose of the trial remains broader than the application itself: evaluating how effectively we can work together as a remote team.
 
 ## 14. Three-Day Trial Plan
 
@@ -444,7 +466,6 @@ The lessons learned will help us shape the Remote Tech Collective's future opera
 
 **Build something small. Work together. Deliver what we can. Learn from the experience. Improve as a team.**
 
-
 ## 16. Local Development Setup
 
 Follow these instructions to set up CollectiveBoard on your computer.
@@ -456,8 +477,11 @@ Install the following tools:
 - Git
 - Node.js and npm
 - Python 3.11
+- Docker Desktop (for running the local PostgreSQL database)
 
-PostgreSQL is part of the planned application architecture, but a database connection is not yet required to run the initial backend scaffold. Database setup will be documented when the database implementation is ready.
+The local backend requires a PostgreSQL database. The repository's Docker Compose configuration provides the database service.
+
+The deployed application uses Neon PostgreSQL, so a local PostgreSQL installation is not required just to access the public application.
 
 ### 16.2 Get the Project
 
@@ -507,12 +531,14 @@ Open a separate terminal in the repository root.
 
 #### 1. Start PostgreSQL (Docker)
 
+Make sure Docker Desktop is running, then execute:
+
 ```bash
 cd backend
 docker compose up -d db
 ```
 
-#### 2. Setup Environment, Migrations & Start Server
+#### 2. Set Up the Environment, Run Migrations, and Start the Server
 
 ##### Windows PowerShell
 
@@ -526,7 +552,7 @@ copy .env.example .env
 # Run database migrations
 alembic upgrade head
 
-# (Optional) Seed sample tasks
+# Optional: Seed sample tasks
 python -m app.seed
 
 # Start the development server
@@ -545,7 +571,7 @@ cp .env.example .env
 # Run database migrations
 alembic upgrade head
 
-# (Optional) Seed sample tasks
+# Optional: Seed sample tasks
 python -m app.seed
 
 # Start the development server
@@ -557,7 +583,7 @@ The backend should be available at:
 - API root: `http://127.0.0.1:8000/`
 - Health check: `http://127.0.0.1:8000/api/health`
 - Interactive API documentation: `http://127.0.0.1:8000/docs`
-- Backend documentation & DB schema: see [backend/README.md](backend/README.md) and [backend/schema.sql](backend/schema.sql)
+- Backend documentation and database schema: see [backend/README.md](backend/README.md) and [backend/schema.sql](backend/schema.sql).
 
 Keep the backend terminal open while using the server. Press `Ctrl+C` to stop it.
 
@@ -565,11 +591,30 @@ Keep the backend terminal open while using the server. Press `Ctrl+C` to stop it
 
 The repository contains example environment files:
 
-- `frontend/.env.example` — contains the frontend API base URL (`VITE_API_BASE_URL=http://localhost:8000`).
+- `frontend/.env.example` — contains the frontend API base URL:
+  `VITE_API_BASE_URL=http://localhost:8000`
 - `backend/.env.example` — contains the default local PostgreSQL connection URL matching `docker-compose.yml`.
 
-Real `.env` files must not be committed to Git. The root `.gitignore` is configured to exclude environment files while allowing `.env.example` files to be committed.
+For local development, copy the example files to `.env` and adjust their values only when necessary.
 
+Production environment variables are configured through the hosting platforms' dashboards.
+
+**Cloudflare Pages:**
+
+| Variable | Value |
+|---|---|
+| `VITE_API_BASE_URL` | `https://collective-board-production.up.railway.app` |
+
+**Railway:**
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Neon PostgreSQL connection string |
+| `CORS_ORIGINS` | `https://collective-board.pages.dev` |
+
+The actual database connection string is a secret and must not be added to this README or committed to Git.
+
+Real `.env` files must not be committed to Git. The root `.gitignore` is configured to exclude environment files while allowing `.env.example` files to be committed.
 
 ### 16.6 Development Notes
 
@@ -580,40 +625,104 @@ Real `.env` files must not be committed to Git. The root `.gitignore` is configu
 - Submit a Pull Request for review before merging.
 - Check GitHub Issues for assigned tasks, acceptance criteria, and dependencies.
 
-The frontend talks to the backend through `frontend/src/features/tasks/api.ts`. Set `VITE_API_BASE_URL` (see `frontend/.env.example`) so the Vite app can reach the FastAPI server. Mock data is no longer used for the live board.
+The frontend communicates with the backend through `frontend/src/features/tasks/api.ts`.
 
-### 16.7 Manual test checklist (core workflows)
+Set `VITE_API_BASE_URL` (see `frontend/.env.example`) so the Vite application can reach the FastAPI server.
 
-Use this checklist against a running backend + frontend (local or deployed):
+Mock data is no longer used for the live task board. Task data is retrieved from and persisted through the backend API.
 
-1. **Load board** — Refresh the app; tasks appear in the correct status columns (or the board is empty if the database has no rows).
-2. **Create task** — Submit a valid title + assignee; the new card appears in the chosen column without a full page reload.
+### 16.7 Manual Test Checklist (Core Workflows)
+
+Use this checklist against a running backend and frontend, either locally or in the deployed environment.
+
+1. **Load board** — Refresh the application; tasks appear in the correct status columns, or the board is empty if the database has no rows.
+2. **Create task** — Submit a valid title and assignee; the new card appears in the chosen column without a full page reload.
 3. **Reject empty title** — Blank or whitespace-only titles are blocked in the form.
 4. **Edit description / assignee / status** — Changes are reflected in the UI after the request succeeds.
-5. **Persist after refresh** — Create or edit a task, then refresh the browser; the same data is still present (PostgreSQL, not only client state).
+5. **Persist after refresh** — Create or edit a task, then refresh the browser; the same data is still present in PostgreSQL, not only in client state.
 6. **Delete task** — Confirm deletion removes the card after the backend responds successfully.
-7. **API errors** — Stop the backend briefly or point `VITE_API_BASE_URL` at a bad host; the UI shows a clear error instead of failing silently.
-8. **CORS / env** — From the deployed frontend origin, create and list tasks successfully (CORS and env vars configured).
+7. **API errors** — In local testing, stop the backend briefly or point `VITE_API_BASE_URL` at an invalid host; the UI should show a clear error instead of failing silently.
+8. **CORS / environment** — From the deployed frontend origin, create and list tasks successfully with the production environment variables configured.
 
-Optional: run backend automated tests with `cd backend && pytest`.
+When testing the deployed application, use temporary test tasks and remove them after testing so the shared database is not unnecessarily filled with test data.
 
-### 16.8 Deployment overview (trial)
+Optional: run backend automated tests with:
 
-Intended simple hosting for the three-day trial:
+```bash
+cd backend
+pytest
+```
 
-| Layer | Service |
-| ----- | ------- |
-| Frontend | Vercel (static Vite build) |
-| Backend | Render (FastAPI + uvicorn) |
-| Database | Neon PostgreSQL |
+See [TESTING.md](TESTING.md) for the separate testing notes and checklist.
 
-High-level steps:
+### 16.8 Deployment Overview
 
-1. Provision a Neon Postgres database and copy the connection string.
-2. Deploy the backend to Render with `DATABASE_URL`, `CORS_ORIGINS` (include the Vercel origin), and run `alembic upgrade head` on start or via a release command.
-3. Deploy the frontend to Vercel with `VITE_API_BASE_URL` set to the public backend URL.
-4. Confirm `/api/health` on the backend and that create / update / delete work from the public frontend URL.
-5. Document the live URL in this README when available.
+CollectiveBoard is deployed using Cloudflare Pages, Railway, and Neon PostgreSQL.
 
-Keep secrets out of Git. Prefer the platforms' environment-variable UI over committing `.env` files.
+#### Hosting Configuration
 
+| Layer | Service | Configuration |
+|---|---|---|
+| Frontend | Cloudflare Pages | React + Vite; root directory `frontend`; build command `npm run build`; output directory `dist` |
+| Backend | Railway | FastAPI; root directory `/backend`; custom start command runs migrations and starts Uvicorn |
+| Database | Neon | Managed PostgreSQL database connected to the Railway backend |
+
+#### Production URLs
+
+| Component | URL |
+|---|---|
+| Frontend application | https://collective-board.pages.dev |
+| Backend API | https://collective-board-production.up.railway.app |
+| Backend health check | https://collective-board-production.up.railway.app/api/health |
+
+#### Deployment Environment Variables
+
+**Cloudflare Pages**
+
+```text
+VITE_API_BASE_URL=https://collective-board-production.up.railway.app
+```
+
+**Railway**
+
+```text
+DATABASE_URL=<Neon PostgreSQL connection string>
+CORS_ORIGINS=https://collective-board.pages.dev
+```
+
+The database connection string must remain private and must only be stored in Railway's environment variable configuration.
+
+#### Backend Start Command
+
+Railway uses the following start command:
+
+```bash
+alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port $PORT
+```
+
+The command runs database migrations before starting the FastAPI application.
+
+#### Deployment Verification
+
+The deployment was verified through the following checks:
+
+1. The backend health endpoint returned a successful response.
+2. The frontend loaded from its public Cloudflare Pages URL.
+3. The frontend successfully communicated with the Railway backend.
+4. Task creation worked through the live application.
+5. Task updates worked through the live application.
+6. Changes remained available after refreshing the application.
+7. Task deletion worked through the live application.
+
+The live application is available at:
+
+https://collective-board.pages.dev
+
+#### Deployment and Security Notes
+
+- Keep database credentials and other secrets out of Git.
+- Configure production environment variables through the hosting platforms.
+- Keep the frontend API URL aligned with the deployed backend URL.
+- Keep the backend CORS configuration aligned with the deployed frontend origin.
+- Review deployment logs if a build or deployment fails.
+- This is a trial/prototype deployment and is not yet hardened for production use with authentication, user permissions, or advanced security controls.

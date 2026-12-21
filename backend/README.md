@@ -1,112 +1,282 @@
-# CollectiveBoard – Backend
+# CollectiveBoard — Backend
 
 FastAPI + SQLModel + PostgreSQL REST API for the CollectiveBoard task board.
 
-## Quick start
+**API version:** 0.1.0
+**Last updated:** December 21, 2026
 
-```bash
+## 1. Overview
+
+The backend provides the REST API used by the CollectiveBoard frontend.
+
+**Technology stack**
+- Python 3.11
+- FastAPI
+- SQLModel and SQLAlchemy
+- PostgreSQL
+- Alembic database migrations
+- Pytest
+
+**Architecture**
+
+```text
+React + Vite frontend
+        |
+        | HTTP requests
+        v
+FastAPI backend
+        |
+        | SQLModel / SQLAlchemy
+        v
+PostgreSQL database
+```
+
+The deployed application uses:
+- Frontend: Cloudflare Pages
+- Backend: Railway
+- Database: Neon PostgreSQL
+
+## 2. Quick Start — Windows PowerShell
+
+Run these commands from the repository root:
+
+```powershell
+# 1. Enter the backend directory
 cd backend
 
-# 1. Start PostgreSQL (Docker)
+# 2. Start local PostgreSQL using Docker
 docker compose up -d db
 
-# 2. Python env
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt
+# 3. Create a Python virtual environment
+py -3.11 -m venv .venv
 
-# 3. Config (defaults already match docker-compose)
-cp .env.example .env               # Windows: copy .env.example .env
+# 4. Activate the environment
+.\.venv\Scripts\Activate.ps1
 
-# 4. Create tables (Alembic migration)
+# 5. Install development dependencies
+python -m pip install -r requirements-dev.txt
+
+# 6. Create your local environment file
+Copy-Item .env.example .env
+
+# 7. Apply database migrations
 alembic upgrade head
 
-# 5. (Optional) Seed sample data
-python -m app.seed                 # use --reset to clear and re-seed
+# 8. Optional: seed sample data
+python -m app.seed
 
-# 6. Run the API
-uvicorn app.main:app --reload
+# 9. Start the API
+uvicorn app.main:app --reload --port 8000
 ```
 
-- API: http://localhost:8000
-- Interactive docs (Swagger): http://localhost:8000/docs
+If PowerShell blocks virtual-environment activation, use the environment's Python executable directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+
+The local API is available at:
+
+- API base URL: http://localhost:8000
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
 - Health check: http://localhost:8000/api/health
 
-## Tests
+The health endpoint checks database connectivity and returns:
 
-```bash
-pytest -q                                   # in-memory SQLite, no DB needed
-TEST_DATABASE_URL=postgresql+psycopg://collective:collective@localhost:5432/collectiveboard_test pytest -q
+```json
+{"status": "ok"}
 ```
 
-## Database migrations & Schema
+## 3. Environment Configuration
 
-The database uses **Alembic** to manage schema migrations.
+The backend reads configuration from environment variables and an optional `.env` file.
 
-```bash
-# Apply migrations to latest schema
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection URL |
+| `CORS_ORIGINS` | Comma-separated list of allowed frontend origins |
+| `SQL_ECHO` | Enables or disables SQL statement logging |
+
+Local development defaults are configured in `app/config.py` and are intended to work with the supplied Docker Compose configuration.
+
+Example local configuration:
+
+```env
+DATABASE_URL=postgresql+psycopg://collective:collective@localhost:5432/collectiveboard
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+SQL_ECHO=false
+```
+
+Do not commit `.env` files, database passwords, or production credentials.
+
+### Production configuration
+
+The deployed backend runs on Railway and connects to Neon PostgreSQL.
+
+Railway environment variables include:
+
+- `DATABASE_URL`: Neon PostgreSQL connection string.
+- `CORS_ORIGINS`: `https://collective-board.pages.dev`
+
+Production credentials must be configured through Railway's environment-variable settings, not committed to the repository.
+
+## 4. Tests
+
+Run the automated backend tests from the `backend` directory:
+
+```powershell
+pytest -q
+```
+
+The test suite uses in-memory SQLite for its default test database configuration, so a running PostgreSQL instance is not required for that test run.
+
+A PostgreSQL-specific test run can be performed with a separate test database:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql+psycopg://collective:collective@localhost:5432/collectiveboard_test"
+pytest -q
+```
+
+Use a dedicated test database. Never point test configuration at the production database.
+
+For the complete manual testing checklist, see the repository's `TESTING.md`.
+
+## 5. Database Migrations and Schema
+
+Alembic manages database schema changes.
+
+Run these commands from the `backend` directory.
+
+```powershell
+# Apply all migrations
 alembic upgrade head
 
-# Roll back one migration step
+# Roll back one migration
 alembic downgrade -1
 
-# Generate new migration after editing app/models.py
+# Generate a migration after changing app/models.py
 alembic revision --autogenerate -m "describe change"
 
-# Check migration status vs models
+# Check whether models and migration history are synchronized
 alembic check
 
-# Seed sample data for testing
+# Seed sample data
 python -m app.seed
+
+# Clear and re-seed sample data
+python -m app.seed --reset
 ```
 
-> A raw SQL schema reference is also available at [`schema.sql`](schema.sql).
+Review autogenerated migrations before applying them. Do not assume autogenerated changes are always correct.
 
+A raw SQL schema reference is also available in [`schema.sql`](schema.sql).
 
-## API contract
+## 6. API Contract
 
-| Method | Path              | Success | Notes |
-|--------|-------------------|---------|-------|
-| GET    | `/api/tasks`      | 200     | Optional `?status=` and `?assignee=` filters. Oldest first. |
-| POST   | `/api/tasks`      | 201     | `title` + `assignee` required; `status` defaults to `Todo`. |
-| PATCH  | `/api/tasks/{id}` | 200     | Send only changed fields: `title`, `description`, `assignee`, `status`. |
-| DELETE | `/api/tasks/{id}` | 204     | No body. |
+All task endpoints use the `/api/tasks` prefix.
 
-Errors: `404 {"detail": "Task <id> not found"}`; `422 {"detail": [{"loc": [...], "msg": "...", "type": "..."}]}` (FastAPI standard).
+| Method | Path | Success | Description |
+|---|---|---:|---|
+| GET | `/api/tasks` | 200 | List tasks; supports optional `status` and `assignee` filters. |
+| POST | `/api/tasks` | 201 | Create a task. |
+| PATCH | `/api/tasks/{task_id}` | 200 | Update only the supplied fields. |
+| DELETE | `/api/tasks/{task_id}` | 204 | Delete a task; returns no response body. |
 
-Validation rules
-- `title`: trimmed, 1–200 chars, not blank.
-- `description`: optional, max 2000 chars; blank → `null`; `null` on PATCH clears it.
-- `assignee`: `Usman | Minh | Bangkit | Faid | Pratik`.
-- `status`: `Todo | In Progress | In Review | Done`.
-- Unknown fields (including `id`, `created_at`, `updated_at`) are rejected with 422.
-- Timestamps are UTC ISO-8601 (`2026-10-25T10:00:00Z`), generated by the backend.
+Tasks are returned oldest first.
 
-## Table `tasks`
+### Task validation rules
 
-| Column       | Type                     | Constraints |
-|--------------|--------------------------|-------------|
-| id           | UUID                     | PK, generated by backend |
-| title        | VARCHAR(200)             | NOT NULL |
-| description  | TEXT                     | NULL |
-| assignee     | VARCHAR(20)              | NOT NULL, CHECK in 5 members |
-| status       | VARCHAR(20)              | NOT NULL, default `Todo`, CHECK in 4 statuses |
-| created_at   | TIMESTAMPTZ              | NOT NULL, default `now()` |
-| updated_at   | TIMESTAMPTZ              | NOT NULL, default `now()` |
+- `title`: Required, trimmed, 1–200 characters, and cannot be blank.
+- `description`: Optional, maximum 2,000 characters. Blank descriptions become `null`.
+- `assignee`: Required. Allowed values: `Usman`, `Minh`, `Bangkit`, `Faid`, `Pratik`.
+- `status`: Defaults to `Todo`. Allowed values: `Todo`, `In Progress`, `In Review`, `Done`.
+- Unknown fields are rejected with HTTP 422.
+- On PATCH, `description: null` clears the description. Explicit null values for `title`, `assignee`, and `status` are rejected.
+- Timestamps are generated by the backend in UTC and returned as ISO 8601 values.
 
-## Layout
+### Error responses
 
+A task that does not exist returns HTTP 404:
+
+```json
+{
+  "detail": "Task <task_id> not found"
+}
 ```
+
+Invalid request data returns HTTP 422 using FastAPI's standard validation response format.
+
+For complete request/response examples and endpoint details, see [`API_DOCS.md`](API_DOCS.md).
+
+## 7. Database Table — `tasks`
+
+| Column | Type | Constraints |
+|---|---|---|
+| `id` | UUID | Primary key, generated by backend |
+| `title` | VARCHAR(200) | NOT NULL |
+| `description` | TEXT | NULL allowed |
+| `assignee` | VARCHAR(20) | NOT NULL, CHECK constraint for the five team members |
+| `status` | VARCHAR(20) | NOT NULL, default `Todo`, CHECK constraint for the four statuses |
+| `created_at` | TIMESTAMPTZ | NOT NULL, default `now()` |
+| `updated_at` | TIMESTAMPTZ | NOT NULL, default `now()` |
+
+The assignee and status values are stored as strings with database constraints rather than native PostgreSQL enum types.
+
+## 8. Project Layout
+
+```text
 backend/
 ├── app/
-│   ├── main.py          # FastAPI app, CORS, /api/health
-│   ├── config.py        # Settings from env / .env
-│   ├── database.py      # Engine + session dependency
-│   ├── enums.py         # TaskStatus, Assignee
-│   ├── models.py        # Task table + TaskCreate/TaskUpdate/TaskRead schemas
-│   └── routers/tasks.py # /api/tasks endpoints
-├── alembic/             # Migrations
-├── tests/
-├── docker-compose.yml   # Local PostgreSQL
-└── requirements*.txt
+│   ├── main.py          # FastAPI application, CORS, health endpoint
+│   ├── config.py        # Environment-based settings
+│   ├── database.py      # Database engine and session dependency
+│   ├── enums.py         # TaskStatus and Assignee
+│   ├── models.py        # Task table and request/response schemas
+│   └── routers/
+│       └── tasks.py     # Task API endpoints
+├── alembic/             # Database migrations
+├── tests/               # Automated backend tests
+├── docker-compose.yml   # Local PostgreSQL service
+├── requirements.txt
+├── requirements-dev.txt
+├── API_DOCS.md
+└── README.md
 ```
+
+## 9. Deployment
+
+The production application uses the following configuration:
+
+| Component | Platform |
+|---|---|
+| Frontend | Cloudflare Pages |
+| Backend API | Railway |
+| PostgreSQL database | Neon |
+
+**Production URLs**
+
+- Frontend: https://collective-board.pages.dev
+- Backend: https://collective-board-production.up.railway.app
+- Health check: https://collective-board-production.up.railway.app/api/health
+
+The Railway service uses `/backend` as its root directory and starts with:
+
+```bash
+alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port $PORT
+```
+
+The local development command differs because it runs from the repository's `backend` directory:
+
+```powershell
+uvicorn app.main:app --reload --port 8000
+```
+
+## 10. Related Documentation
+
+- [`../README.md`](../README.md) — Main project documentation and architecture.
+- [`API_DOCS.md`](API_DOCS.md) — Detailed API reference.
+- [`../TESTING.md`](../TESTING.md) — Automated and manual testing instructions.
+- [`schema.sql`](schema.sql) — SQL schema reference.
