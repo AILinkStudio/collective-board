@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   CreateTaskPayload,
   TaskFormErrors,
   TaskFormValues,
@@ -35,7 +35,7 @@ export function toCreatePayload(values: TaskFormValues): CreateTaskPayload {
     title,
     assignee: values.assignee,
     status: values.status,
-    ...(description ? { description } : {}),
+    description: description || null,
   }
 }
 
