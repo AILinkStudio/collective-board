@@ -1,12 +1,12 @@
 # API Documentation — CollectiveBoard Backend
 
-> Project: CollectiveBoard
-> Last updated: December 21, 2026
-> Framework: FastAPI
-> API version: 0.1.0
-> Local Base URL: `http://localhost:8000`
-> Swagger UI: `http://localhost:8000/docs`
-> ReDoc: `http://localhost:8000/redoc`
+> **Project:** CollectiveBoard  
+> **Last updated:** December 23, 2026  
+> **Framework:** FastAPI  
+> **API version:** 0.1.0  
+> **Local Base URL:** `http://localhost:8000`  
+> **Swagger UI:** `http://localhost:8000/docs`  
+> **ReDoc:** `http://localhost:8000/redoc`
 
 ---
 
@@ -59,10 +59,10 @@ The deployed application uses:
 
 Public application URLs:
 
-- Frontend: https://collective-board.pages.dev
-- Backend: https://collective-board-production.up.railway.app
-- Health check: https://collective-board-production.up.railway.app/api/health
-- Swagger UI: https://collective-board-production.up.railway.app/docs
+- **Frontend:** https://collective-board.pages.dev
+- **Backend API:** https://collective-board-production.up.railway.app
+- **Health check:** https://collective-board-production.up.railway.app/api/health
+- **Swagger UI:** https://collective-board-production.up.railway.app/docs
 
 ---
 
@@ -128,7 +128,7 @@ https://collective-board.pages.dev
 - Maximum length: 2,000 characters.
 - Leading and trailing whitespace is removed.
 - An empty or whitespace-only description is converted to `null`.
-- On PATCH, sending `"description": null` clears the description.
+- On PATCH, sending `"description": null` clears its value.
 
 ### 3.3 Assignee
 
@@ -198,13 +198,13 @@ Checks application database connectivity by executing `SELECT 1`.
 | Authentication | None |
 | Success response | HTTP 200 |
 
-Example request:
+**Example request:**
 
 ```bash
 curl -X GET "http://localhost:8000/api/health"
 ```
 
-Successful response:
+**Successful response:**
 
 ```json
 {
@@ -224,20 +224,20 @@ Returns tasks ordered by creation date, oldest first. Tasks with the same creati
 | Path | `/api/tasks` |
 | Success response | HTTP 200 |
 
-Optional query parameters:
+**Optional query parameters:**
 
 | Parameter | Type | Description |
 |---|---|---|
 | `status` | string | Filter by task status |
 | `assignee` | string | Filter by assignee |
 
-Example request:
+**Example request:**
 
 ```bash
 curl -X GET "http://localhost:8000/api/tasks?status=In%20Progress&assignee=Minh"
 ```
 
-Successful response:
+**Successful response:**
 
 ```json
 [
@@ -257,7 +257,7 @@ An empty array is returned when no tasks match the filters.
 
 Invalid status or assignee values result in HTTP 422.
 
-Example invalid status response:
+**Example invalid status response:**
 
 ```json
 {
@@ -283,7 +283,7 @@ Creates a new task.
 | Content-Type | `application/json` |
 | Success response | HTTP 201 |
 
-Request body:
+**Request body:**
 
 | Field | Type | Required | Default | Description |
 |---|---|---|---|---|
@@ -292,7 +292,7 @@ Request body:
 | `assignee` | string | Yes | — | One of the five permitted assignees |
 | `status` | string | No | `"Todo"` | One of the four permitted statuses |
 
-Example request:
+**Example request:**
 
 ```bash
 curl -X POST "http://localhost:8000/api/tasks" \
@@ -305,7 +305,7 @@ curl -X POST "http://localhost:8000/api/tasks" \
   }'
 ```
 
-Successful response (201 Created):
+**Successful response (201 Created):**
 
 ```json
 {
@@ -319,7 +319,7 @@ Successful response (201 Created):
 }
 ```
 
-Possible errors:
+**Possible errors:**
 
 - **422 Unprocessable Entity:** Missing required fields, invalid enum values, blank title, excessive field length, or unknown request fields.
 
@@ -334,13 +334,13 @@ Partially updates an existing task. Only supplied fields are changed.
 | Content-Type | `application/json` |
 | Success response | HTTP 200 |
 
-Path parameter:
+**Path parameter:**
 
 | Parameter | Type | Description |
 |---|---|---|
 | `task_id` | UUID | ID of the task to update |
 
-Request body:
+**Request body:**
 
 | Field | Type | Description |
 |---|---|---|
@@ -349,7 +349,7 @@ Request body:
 | `assignee` | string | Optional permitted assignee; cannot be null |
 | `status` | string | Optional permitted status; cannot be null |
 
-Example request:
+**Example request:**
 
 ```bash
 curl -X PATCH "http://localhost:8000/api/tasks/7f8b965e-2b10-4f5c-89a1-638706d860d5" \
@@ -357,7 +357,7 @@ curl -X PATCH "http://localhost:8000/api/tasks/7f8b965e-2b10-4f5c-89a1-638706d86
   -d '{"status": "Done"}'
 ```
 
-Successful response (200 OK):
+**Successful response (200 OK):**
 
 ```json
 {
@@ -371,12 +371,12 @@ Successful response (200 OK):
 }
 ```
 
-Possible errors:
+**Possible errors:**
 
 - **404 Not Found:** The task ID does not exist.
 - **422 Unprocessable Entity:** Invalid UUID, invalid field values, null values for required fields, or unknown fields.
 
-Example 404 response:
+**Example 404 response:**
 
 ```json
 {
@@ -394,18 +394,18 @@ Permanently deletes a task.
 | Path | `/api/tasks/{task_id}` |
 | Success response | HTTP 204 |
 
-Example request:
+**Example request:**
 
 ```bash
 curl -X DELETE "http://localhost:8000/api/tasks/7f8b965e-2b10-4f5c-89a1-638706d860d5"
 ```
 
-Successful response:
+**Successful response:**
 
 - HTTP status: `204 No Content`
 - Response body: Empty.
 
-Possible errors:
+**Possible errors:**
 
 - **404 Not Found:** Task does not exist.
 - **422 Unprocessable Entity:** Malformed UUID.
@@ -426,7 +426,7 @@ A successful task response contains:
 | `created_at` | datetime | Creation timestamp in UTC |
 | `updated_at` | datetime | Last successful non-empty update timestamp in UTC |
 
-Example:
+**Example:**
 
 ```json
 {
@@ -466,13 +466,15 @@ Example:
 
 ### 7.2 Start PostgreSQL
 
-From the repository root:
+Run this command from the repository root:
 
 ```powershell
-docker compose up -d db
+docker compose -f backend/docker-compose.yml up -d db
 ```
 
 ### 7.3 Set Up the Python Environment
+
+From the repository root:
 
 ```powershell
 cd backend
@@ -522,10 +524,10 @@ uvicorn app.main:app --reload --port 8000
 
 The API will be available at:
 
-- Base URL: http://localhost:8000
-- Health check: http://localhost:8000/api/health
-- Swagger UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
+- **Base URL:** http://localhost:8000
+- **Health check:** http://localhost:8000/api/health
+- **Swagger UI:** http://localhost:8000/docs
+- **ReDoc:** http://localhost:8000/redoc
 
 ### 7.7 Run Automated Tests
 
@@ -545,34 +547,36 @@ CollectiveBoard is deployed using Cloudflare Pages, Railway, and Neon.
 
 ### 8.1 Frontend — Cloudflare Pages
 
-- Project: `collective-board`
-- Repository: `AILinkStudio/collective-board`
-- Root directory: `frontend`
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Environment variable:
+- **Project:** `collective-board`
+- **Repository:** `AILinkStudio/collective-board`
+- **Root directory:** `frontend`
+- **Build command:** `npm run build`
+- **Build output directory:** `dist`
+- **Environment variable:**
 
 ```text
 VITE_API_BASE_URL=https://collective-board-production.up.railway.app
 ```
 
-Public URL:
+**Public URL:**
 
 https://collective-board.pages.dev
 
 ### 8.2 Backend — Railway
 
-- Service: `collective-board`
-- Repository: `AILinkStudio/collective-board`
-- Root directory: `/backend`
+- **Service:** `collective-board`
+- **Repository:** `AILinkStudio/collective-board`
+- **Root directory:** `/backend`
 
-Start command:
+**Start command:**
 
 ```bash
 alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port $PORT
 ```
 
-Required environment variables:
+This command assumes the Railway environment exposes the application as `main:app` from its configured root directory. If the deployed entry point is `app/main.py` without a root-level `main.py` wrapper, use `uvicorn app.main:app` instead.
+
+**Required environment variables:**
 
 ```text
 DATABASE_URL=<Neon PostgreSQL connection string>
@@ -581,7 +585,7 @@ CORS_ORIGINS=https://collective-board.pages.dev
 
 The database URL must remain private and must not be committed to the repository.
 
-Public backend URL:
+**Public backend URL:**
 
 https://collective-board-production.up.railway.app
 
@@ -599,7 +603,7 @@ Open the following health endpoint:
 
 https://collective-board-production.up.railway.app/api/health
 
-Expected response:
+**Expected response:**
 
 ```json
 {
