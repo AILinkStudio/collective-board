@@ -1,24 +1,24 @@
-# CollectiveBoard — Testing Notes
+# CollectiveBoard — Testing Documentation
 
-This document describes the automated backend tests and manual end-to-end checks for CollectiveBoard.
+This document describes the automated backend tests, manual end-to-end testing procedures, and deployment verification checks for CollectiveBoard.
 
-Testing covers both the local development environment and the publicly deployed application.
+Testing focuses on ensuring that the frontend, backend API, and PostgreSQL database work together correctly in both local development and the publicly deployed application.
 
 ## 1. Automated Backend Tests
 
-The backend includes automated tests for API functionality and application behavior.
+The backend includes automated tests covering API functionality, request validation, and application behavior.
 
 ### Prerequisites
 
 - Python 3.11
 - Backend dependencies installed
-- A test database configuration, where required
+- Appropriate test database configuration, where required
 
-### Run the Tests
+### Running the Tests
 
-From the repository root:
+From the repository root, navigate to the backend directory.
 
-#### Windows PowerShell
+**Windows PowerShell**
 
 ```powershell
 cd backend
@@ -31,7 +31,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-#### macOS and Linux
+**macOS and Linux**
 
 ```bash
 cd backend
@@ -44,25 +44,34 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
+### Test Database Configuration
+
 Ensure that the test database configuration is appropriate before running tests that require PostgreSQL.
 
-The project also supports automated tests that use an in-memory SQLite database where configured.
+The project also supports automated tests using an in-memory SQLite database where configured.
 
-For PostgreSQL-based testing, use a dedicated test database rather than the production database.
+For PostgreSQL-based testing:
+
+- Use a dedicated test database.
+- Apply the required database configuration.
+- Never run destructive tests against the production database.
+- Keep database credentials out of source control.
 
 ## 2. Manual End-to-End Testing
 
-The following checklist covers the main user workflows.
+Manual testing verifies the application's essential workflows across the frontend, backend, and database.
 
 ### 2.1 Local Testing Prerequisites
 
-For local end-to-end testing, ensure that:
+Before starting local end-to-end testing, ensure that:
 
 - PostgreSQL is running through the repository's Docker Compose configuration.
 - Database migrations have been applied.
 - The FastAPI backend is running on port `8000`.
 - The frontend is running through Vite.
-- `VITE_API_BASE_URL` points to the local backend:
+- `VITE_API_BASE_URL` points to the local backend.
+
+Expected frontend environment configuration:
 
 ```text
 VITE_API_BASE_URL=http://localhost:8000
@@ -75,24 +84,28 @@ The usual local application addresses are:
 | Frontend | http://localhost:5173 |
 | Backend API | http://127.0.0.1:8000 |
 | Health check | http://127.0.0.1:8000/api/health |
-| API documentation | http://127.0.0.1:8000/docs |
+| Interactive API documentation | http://127.0.0.1:8000/docs |
 
 ### 2.2 Manual Test Checklist
 
+The following checklist covers the main application workflows.
+
 | # | Workflow | Expected Result |
 |---|---|---|
-| 1 | Open the board | Tasks load from `GET /api/tasks`, or an empty board is displayed. |
-| 2 | Create task with title and assignee | The new card appears; `POST /api/tasks` returns HTTP 201. |
-| 3 | Create task with a blank title | Form validation prevents submission. |
-| 4 | Edit description, assignee, or status | The UI reflects the changes after `PATCH /api/tasks/{id}` succeeds. |
-| 5 | Refresh the browser | Task data remains available through database persistence. |
-| 6 | Delete a task | The card is removed after `DELETE /api/tasks/{id}` succeeds with HTTP 204. |
-| 7 | Stop the backend and reload | The UI displays a clear network/API error instead of failing silently. |
+| 1 | Open the task board | Tasks load through `GET /api/tasks`, or an empty board is displayed. |
+| 2 | Create a task with a valid title and assignee | The new task appears on the board; `POST /api/tasks` returns HTTP 201. |
+| 3 | Create a task with a blank title | Form validation prevents submission. |
+| 4 | Edit a task description, assignee, or status | Changes appear in the UI after `PATCH /api/tasks/{id}` succeeds. |
+| 5 | Refresh the browser | Previously saved task information remains available. |
+| 6 | Delete a task | The task card is removed after `DELETE /api/tasks/{id}` succeeds with HTTP 204. |
+| 7 | Stop the backend and reload the application | The frontend displays an appropriate network or API error instead of failing silently. |
 | 8 | Submit an invalid assignee through the API | The backend returns HTTP 422. |
 
-### 2.3 Deployed Application Testing
+## 3. Deployed Application Verification
 
-The public deployment uses:
+CollectiveBoard is publicly deployed using Cloudflare Pages, Railway, and Neon PostgreSQL.
+
+### 3.1 Deployment Information
 
 | Component | Service | Address |
 |---|---|---|
@@ -100,17 +113,23 @@ The public deployment uses:
 | Backend | Railway | https://collective-board-production.up.railway.app |
 | Database | Neon | Managed PostgreSQL |
 
-For deployed testing:
+### 3.2 Live Application Testing
+
+The deployed application should be checked using the following workflow:
 
 1. Open the public frontend.
-2. Confirm that the task board loads.
+2. Confirm that the task board loads successfully.
 3. Create a temporary task.
-4. Change its description, assignee, or status.
-5. Refresh the browser and verify that the changes remain.
+4. Update its description, assignee, or status.
+5. Refresh the browser and verify that the changes remain available.
 6. Delete the temporary task.
 7. Confirm that the task disappears from the board.
 
-The deployed backend health endpoint can also be checked directly:
+These checks verify that the deployed frontend communicates with the backend and that task changes are persisted in the database.
+
+### 3.3 Backend Health Check
+
+The deployed backend health endpoint is available at:
 
 https://collective-board-production.up.railway.app/api/health
 
@@ -122,52 +141,70 @@ Expected response:
 }
 ```
 
-The deployed frontend must be able to communicate with the backend successfully. The backend's CORS configuration must include the Cloudflare Pages frontend origin.
+A successful health response confirms that the backend health endpoint is responding.
 
-**Important:** Do not use the production database for destructive or uncontrolled testing. Use temporary test tasks and remove them after testing. Do not expose database credentials or other production secrets.
+The frontend must also be able to communicate with the backend successfully. The backend's CORS configuration must include the Cloudflare Pages frontend origin.
 
-## 3. Reporting Bugs
+### 3.4 Deployment Testing Notes
 
-Document any discovered failures as GitHub Issues.
+- Use temporary test tasks when checking the live application.
+- Remove temporary tasks after testing.
+- Avoid destructive or uncontrolled testing against the production database.
+- Never expose database credentials or production secrets.
+- Verify the frontend API URL and backend CORS configuration if communication fails.
 
-Each bug report should include:
+## 4. Bug Reporting and Issue Tracking
 
-- A clear and descriptive title.
-- Steps to reproduce the problem.
-- Expected behavior.
-- Actual behavior.
-- Relevant error messages or screenshots, where available.
-- The environment in which the issue occurred (local or deployed).
+Any discovered failures should be documented as GitHub Issues.
+
+A useful bug report should include:
+
+- **Title:** A clear description of the problem.
+- **Steps to reproduce:** The actions required to reproduce the issue.
+- **Expected behavior:** What should happen.
+- **Actual behavior:** What happened instead.
+- **Evidence:** Relevant error messages or screenshots, where available.
+- **Environment:** Whether the issue occurred locally or in the deployed application.
 
 Issues should be assigned to an appropriate team member and tracked through the GitHub Project Board.
 
-## 4. Known Limitations (Trial Scope)
+This helps maintain visibility of defects and makes it easier for the team to investigate and resolve them collaboratively.
 
-The application was developed as a collaborative trial project and is not intended to be a production-hardened task-management platform.
+## 5. Known Limitations
 
-Current limitations include:
+CollectiveBoard was designed as a lightweight task-management application with a deliberately limited initial scope.
 
-- No authentication or multi-user sessions.
-- No user registration or permission management.
-- No drag-and-drop task management; status changes are made through the available forms and controls.
-- No real-time synchronization or notifications.
-- No advanced administrative functionality.
-- Deployment uses a straightforward Cloudflare Pages + Railway + Neon architecture.
-- Production security hardening and advanced operational monitoring have not been implemented.
+The current implementation does not include:
 
-These limitations are intentional for the initial trial scope. Additional functionality can be considered in future development.
+- User authentication or multi-user sessions.
+- User registration or individual account management.
+- Role-based permissions or advanced access control.
+- Drag-and-drop task management.
+- Real-time task synchronization.
+- Chat or notification systems.
+- Advanced administrative functionality.
+- Production security hardening and advanced operational monitoring.
 
-## 5. Testing Objective
+Task assignments use a predefined list of team members rather than authenticated user accounts.
 
-The primary testing objective is to verify that the essential task-management workflow works reliably from the frontend through the backend to persistent database storage.
+These limitations reflect the scope of the current implementation and should be considered when evaluating the application's suitability for other use cases.
 
-The core requirements are:
+## 6. Testing Objectives
+
+The primary testing objective is to verify that the essential task-management workflow operates correctly from the frontend through the backend to persistent database storage.
+
+The main requirements are:
 
 - Tasks can be created, viewed, updated, and deleted.
 - Task information is validated appropriately.
 - Task status and assignment changes work correctly.
-- Data persists after refreshing the application.
+- Task data persists after refreshing the application.
 - The frontend communicates successfully with the backend.
-- Errors are handled clearly when the backend is unavailable or a request is invalid.
+- Invalid requests return appropriate API responses.
+- Application errors are handled clearly when the backend is unavailable.
 
-Testing should prioritize reliable core functionality over optional features.
+Testing prioritizes the reliability of the core functionality and the successful integration of all application components.
+
+---
+
+**CollectiveBoard — Developed by AILinkStudio.**
