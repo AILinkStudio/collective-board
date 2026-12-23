@@ -2,7 +2,7 @@
 
 FastAPI + SQLModel + PostgreSQL REST API for the CollectiveBoard task board.
 
-**API version:** 0.1.0
+**API version:** 0.1.0  
 **Last updated:** December 21, 2026
 
 ## 1. Overview
@@ -10,6 +10,7 @@ FastAPI + SQLModel + PostgreSQL REST API for the CollectiveBoard task board.
 The backend provides the REST API used by the CollectiveBoard frontend.
 
 **Technology stack**
+
 - Python 3.11
 - FastAPI
 - SQLModel and SQLAlchemy
@@ -21,20 +22,21 @@ The backend provides the REST API used by the CollectiveBoard frontend.
 
 ```text
 React + Vite frontend
-        |
-        | HTTP requests
-        v
+       |
+       | HTTP requests
+       v
 FastAPI backend
-        |
-        | SQLModel / SQLAlchemy
-        v
+       |
+       | SQLModel / SQLAlchemy
+       v
 PostgreSQL database
 ```
 
 The deployed application uses:
-- Frontend: Cloudflare Pages
-- Backend: Railway
-- Database: Neon PostgreSQL
+
+- **Frontend:** Cloudflare Pages
+- **Backend:** Railway
+- **Database:** Neon PostgreSQL
 
 ## 2. Quick Start — Windows PowerShell
 
@@ -79,15 +81,17 @@ If PowerShell blocks virtual-environment activation, use the environment's Pytho
 
 The local API is available at:
 
-- API base URL: http://localhost:8000
-- Swagger UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
-- Health check: http://localhost:8000/api/health
+- **API base URL:** http://localhost:8000
+- **Swagger UI:** http://localhost:8000/docs
+- **ReDoc:** http://localhost:8000/redoc
+- **Health check:** http://localhost:8000/api/health
 
 The health endpoint checks database connectivity and returns:
 
 ```json
-{"status": "ok"}
+{
+  "status": "ok"
+}
 ```
 
 ## 3. Environment Configuration
@@ -102,7 +106,7 @@ The backend reads configuration from environment variables and an optional `.env
 
 Local development defaults are configured in `app/config.py` and are intended to work with the supplied Docker Compose configuration.
 
-Example local configuration:
+**Example local configuration:**
 
 ```env
 DATABASE_URL=postgresql+psycopg://collective:collective@localhost:5432/collectiveboard
@@ -148,7 +152,7 @@ For the complete manual testing checklist, see the repository's `TESTING.md`.
 
 Alembic manages database schema changes.
 
-Run these commands from the `backend` directory.
+Run these commands from the `backend` directory:
 
 ```powershell
 # Apply all migrations
@@ -258,15 +262,17 @@ The production application uses the following configuration:
 
 **Production URLs**
 
-- Frontend: https://collective-board.pages.dev
-- Backend: https://collective-board-production.up.railway.app
-- Health check: https://collective-board-production.up.railway.app/api/health
+- **Frontend:** https://collective-board.pages.dev
+- **Backend:** https://collective-board-production.up.railway.app
+- **Health check:** https://collective-board-production.up.railway.app/api/health
 
 The Railway service uses `/backend` as its root directory and starts with:
 
 ```bash
 alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port $PORT
 ```
+
+This command assumes the Railway environment exposes the application as `main:app` from its configured root directory. If the deployed entry point is `app/main.py` without a root-level `main.py` wrapper, use `uvicorn app.main:app` instead.
 
 The local development command differs because it runs from the repository's `backend` directory:
 
