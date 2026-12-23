@@ -1,15 +1,15 @@
 # CollectiveBoard — Frontend
 
-**Project:** CollectiveBoard
-**Last updated:** December 21, 2026
+**Project:** CollectiveBoard  
+**Last updated:** December 23, 2026
 
 ## 1. Overview
 
-CollectiveBoard is a task management application developed for the Remote Tech Collective collaboration trial.
+CollectiveBoard is a task management application developed by AILinkStudio during the Remote Tech Collective collaboration trial.
 
 The frontend provides a Kanban-style task board where team members can create, view, update, filter, and delete tasks.
 
-It communicates with the CollectiveBoard REST API, which is built with FastAPI and backed by PostgreSQL.
+It communicates with the CollectiveBoard REST API, built with FastAPI and backed by PostgreSQL.
 
 ## 2. Technology Stack
 
@@ -45,7 +45,7 @@ npm.cmd install
 
 ### Step 3: Configure the backend API URL
 
-The frontend reads its backend URL from:
+The frontend reads its backend API URL from the environment variable:
 
 ```text
 VITE_API_BASE_URL
@@ -57,15 +57,15 @@ If this variable is not configured, the frontend automatically uses:
 http://127.0.0.1:8000
 ```
 
-For local development, this default works when the backend is running on port 8000.
+This default works for local development when the backend is running on port 8000.
 
-To use a different backend URL, create a `.env` file inside the `frontend` directory:
+To configure a different backend URL, create a `.env` file inside the `frontend` directory:
 
 ```env
 VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
 
-For production, Cloudflare Pages supplies the production API URL through its environment variables.
+For production, configure `VITE_API_BASE_URL` in the Cloudflare Pages project settings.
 
 ### Step 4: Start the development server
 
@@ -132,6 +132,8 @@ The frontend is deployed using **Cloudflare Pages**.
 
 ### Production environment variable
 
+Configure the following variable in the Cloudflare Pages project settings:
+
 ```env
 VITE_API_BASE_URL=https://collective-board-production.up.railway.app
 ```
@@ -157,13 +159,15 @@ Neon
 (PostgreSQL Database)
 ```
 
-**Live application:**
+### Deployment URLs
+
+**Live application:**  
 https://collective-board.pages.dev
 
-**Backend API:**
+**Backend API:**  
 https://collective-board-production.up.railway.app
 
-**Backend health check:**
+**Backend health check:**  
 https://collective-board-production.up.railway.app/api/health
 
 ## 8. Important Notes
